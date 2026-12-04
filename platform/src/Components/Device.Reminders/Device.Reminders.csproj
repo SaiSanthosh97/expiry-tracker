@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Android reminders: Use It Before's daily reminder and dose alarms, and Travel Vault's planned reminders.
+         Receiver and channel names are Use It Before's, so alarms already set on its users' phones keep working. -->
+    <TargetFrameworks>net10.0-android</TargetFrameworks>
+    <SupportedOSPlatformVersion>26</SupportedOSPlatformVersion>
+  </PropertyGroup>
+
+</Project>

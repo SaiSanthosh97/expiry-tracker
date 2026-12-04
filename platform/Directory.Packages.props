@@ -11,6 +11,9 @@
     <PackageVersion Include="Xamarin.Google.MLKit.BarcodeScanning" Version="117.3.0.5" />
     <PackageVersion Include="Xamarin.Google.MLKit.TextRecognition" Version="116.0.1.5" />
 
+    <!-- Android: the app lock (fingerprint / phone PIN, the system dialog). Pinned like Travel Vault. -->
+    <PackageVersion Include="Xamarin.AndroidX.Biometric" Version="1.1.0.30" />
+
     <!-- Optional bill reading with Claude (official Anthropic C# SDK, Apache-2.0); used only with the user's own key -->
     <PackageVersion Include="Anthropic" Version="13.10.0" />
 

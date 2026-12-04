@@ -9,6 +9,12 @@
     <Project Path="src/Components/Core.Vault/Core.Vault.csproj" />
     <Project Path="src/Components/Storage.Sqlite/Storage.Sqlite.csproj" />
   </Folder>
+  <Folder Name="/Components/Android/">
+    <Project Path="src/Components/Device.BackgroundWork/Device.BackgroundWork.csproj" />
+    <Project Path="src/Components/Device.Files/Device.Files.csproj" />
+    <Project Path="src/Components/Device.Reminders/Device.Reminders.csproj" />
+    <Project Path="src/Components/Device.Security/Device.Security.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Core.AppUpdater.Tests/Core.AppUpdater.Tests.csproj" />
     <Project Path="tests/Core.Common.Tests/Core.Common.Tests.csproj" />
