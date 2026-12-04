@@ -39,6 +39,30 @@ public sealed partial class GroupViewModel(VaultHost host, AppSettings settings,
     [ObservableProperty]
     public partial string Currency { get; set; } = "INR";
 
+    // What this group uses (option B tabs) and whether bills may be read with AI: admin only, synced with the group.
+    private bool _loading;
+
+    [ObservableProperty]
+    public partial bool UsesLists { get; set; } = true;
+
+    [ObservableProperty]
+    public partial bool UsesExpenses { get; set; } = true;
+
+    [ObservableProperty]
+    public partial bool UsesFood { get; set; } = true;
+
+    [ObservableProperty]
+    public partial bool UsesMedicines { get; set; } = true;
+
+    [ObservableProperty]
+    public partial bool UsesTravel { get; set; } = true;
+
+    [ObservableProperty]
+    public partial bool AiReading { get; set; }
+
+    [ObservableProperty]
+    public partial string AiText { get; set; } = "";
+
     [ObservableProperty]
     public partial ImageSource? InviteQr { get; set; }
 
@@ -73,6 +97,7 @@ public sealed partial class GroupViewModel(VaultHost host, AppSettings settings,
         GroupName = _group.Name;
         IsAdmin = _group.IsAdmin(me);
         Currency = _group.Currency;
+        ShowSettings(_group);
         foreach (var member in _group.ActiveMembers.OrderByDescending(m => m.MemberId == me).ThenBy(m => m.DisplayName))
         {
             var role = member.Role == MemberRole.Admin ? "Admin" : "Member";
@@ -111,6 +136,88 @@ public sealed partial class GroupViewModel(VaultHost host, AppSettings settings,
 
         _group.SetCurrency(value, host.Services.Session.MemberId);
         _ = SaveGroupAsync();
+    }
+
+    private void ShowSettings(Family group)
+    {
+        _loading = true;
+        try
+        {
+            UsesLists = group.Uses(GroupSections.Lists);
+            UsesExpenses = group.Uses(GroupSections.Expenses);
+            UsesFood = group.Uses(GroupSections.Food);
+            UsesMedicines = group.Uses(GroupSections.Medicines);
+            UsesTravel = group.Uses(GroupSections.Travel);
+            AiReading = group.AiReading;
+            AiText = group.AiReading
+                ? "On: bill photos are sent to Claude (Anthropic) to read the items. Nothing else is sent."
+                : "Off: bills are read on the phones. Nothing is sent anywhere.";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    partial void OnUsesListsChanged(bool value) => _ = SaveSectionsAsync();
+
+    partial void OnUsesExpensesChanged(bool value) => _ = SaveSectionsAsync();
+
+    partial void OnUsesFoodChanged(bool value) => _ = SaveSectionsAsync();
+
+    partial void OnUsesMedicinesChanged(bool value) => _ = SaveSectionsAsync();
+
+    partial void OnUsesTravelChanged(bool value) => _ = SaveSectionsAsync();
+
+    private async Task SaveSectionsAsync()
+    {
+        if (_loading || _group is null || !IsAdmin)
+        {
+            return;
+        }
+
+        var chosen = new List<string>();
+        if (UsesLists) chosen.Add(GroupSections.Lists);
+        if (UsesExpenses) chosen.Add(GroupSections.Expenses);
+        if (UsesFood) chosen.Add(GroupSections.Food);
+        if (UsesMedicines) chosen.Add(GroupSections.Medicines);
+        if (UsesTravel) chosen.Add(GroupSections.Travel);
+
+        try
+        {
+            _group.SetSections(chosen, host.Services.Session.MemberId);
+        }
+        catch (FamilyRuleException ex)
+        {
+            ShowSettings(_group); // e.g. turning off the last section: put the switch back
+            await dialogs.AlertAsync("What this group uses", ex.Message);
+            return;
+        }
+
+        await SaveGroupAsync();
+    }
+
+    partial void OnAiReadingChanged(bool value) => _ = SaveAiReadingAsync(value);
+
+    private async Task SaveAiReadingAsync(bool on)
+    {
+        if (_loading || _group is null || !IsAdmin || on == _group.AiReading)
+        {
+            return;
+        }
+
+        if (on && !await dialogs.ConfirmAsync(
+                "Read bills with AI?",
+                $"For everyone in {_group.Name}: photos of bills will be sent to Claude (Anthropic) so it can read the items and prices. Nothing else is sent, and passports and visas never are. You can turn this off again at any time.",
+                "Turn on", "Cancel"))
+        {
+            ShowSettings(_group);
+            return;
+        }
+
+        _group.SetAiReading(on, host.Services.Session.MemberId);
+        ShowSettings(_group);
+        await SaveGroupAsync();
     }
 
     private async Task SaveGroupAsync()

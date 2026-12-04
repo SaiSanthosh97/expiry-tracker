@@ -70,7 +70,10 @@ public sealed class BillReading(VaultHost host, AppSettings settings, Dialogs di
         var keep = mediaType == "application/pdf" ? bytes : Shrink(bytes, 1600, 82) ?? bytes;
 
         ReceiptDraft? draft = null;
-        if (settings.UseClaude && await s.ClaudeKeyAsync() is { } key)
+
+        // AI only when the group's admin allowed it for the whole group, and this phone has a key and its own switch on.
+        var groupAllows = (await s.Families.GetAsync(month.FamilyId, ct))?.AiReading == true;
+        if (groupAllows && settings.UseClaude && await s.ClaudeKeyAsync() is { } key)
         {
             try
             {

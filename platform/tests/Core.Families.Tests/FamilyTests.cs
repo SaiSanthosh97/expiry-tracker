@@ -33,6 +33,44 @@ public class FamilyTests
         Assert.Matches("^[A-Za-z0-9]+$", family.RelayTopic);
     }
 
+    [Fact]
+    public void A_new_group_uses_every_section_and_no_ai_until_the_admin_chooses()
+    {
+        var family = NewFamily();
+        Assert.All(GroupSections.All, s => Assert.True(family.Uses(s))); // no list yet: an older app's group looks the same
+        Assert.False(family.AiReading);
+
+        family.SetSections([GroupSections.Medicines], "mom");
+        Assert.True(family.Uses(GroupSections.Medicines));
+        Assert.False(family.Uses(GroupSections.Lists));
+        Assert.False(family.Uses(GroupSections.Travel));
+
+        family.SetAiReading(true, "mom");
+        Assert.True(family.AiReading);
+    }
+
+    [Fact]
+    public void Sections_are_kept_in_the_apps_order_so_two_phones_write_the_same_record()
+    {
+        var family = NewFamily();
+        family.SetSections([GroupSections.Travel, GroupSections.Lists, GroupSections.Lists], "mom");
+        Assert.Equal([GroupSections.Lists, GroupSections.Travel], family.Sections);
+    }
+
+    [Fact]
+    public void Only_an_admin_chooses_sections_and_ai_and_a_group_keeps_at_least_one_known_section()
+    {
+        var family = NewFamily();
+        family.AddMember(NewMember("son", "Son"), "mom");
+
+        Assert.Throws<FamilyRuleException>(() => family.SetAiReading(true, "son"));
+        Assert.Throws<FamilyRuleException>(() => family.SetSections([GroupSections.Lists], "son"));
+        Assert.Throws<FamilyRuleException>(() => family.SetSections([], "mom"));
+        Assert.Throws<FamilyRuleException>(() => family.SetSections(["games"], "mom"));
+        Assert.False(family.AiReading);
+        Assert.Null(family.Sections);
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("   ")]

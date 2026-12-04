@@ -59,6 +59,21 @@ public sealed class Family : IVersioned
     /// <summary>Currency for spending (ISO code, e.g. INR). Admin only.</summary>
     public string Currency { get; set; } = "INR";
 
+    /// <summary>
+    /// The sections this group uses (<see cref="GroupSections"/>). Admin only. Null means all of them: a group made by
+    /// Family Lists, Travel Vault or Use It Before, or saved by one of those apps, which don't know this field.
+    /// </summary>
+    public List<string>? Sections { get; set; }
+
+    /// <summary>
+    /// Whether bill photos may be sent to Claude (AI) to read them. Admin only; off unless the admin turns it on.
+    /// Passports and visas are never sent, whatever this says.
+    /// </summary>
+    public bool AiReading { get; set; }
+
+    /// <summary>Whether the group uses a section (always true for an older app's group, which has no list).</summary>
+    public bool Uses(string section) => Sections is null || Sections.Contains(section);
+
     public List<Member> Members { get; set; } = [];
 
     public DateTimeOffset CreatedAt { get; init; }
@@ -188,6 +203,32 @@ public sealed class Family : IVersioned
         Currency = code.Length == 3 && code.All(char.IsAsciiLetterUpper) ? code : throw new FamilyRuleException("Choose a currency.");
     }
 
+    /// <summary>Chooses the sections this group uses: at least one, each one the app knows.</summary>
+    public void SetSections(IEnumerable<string> sections, string changedBy)
+    {
+        RequireAdmin(changedBy);
+        var chosen = sections.Distinct(StringComparer.Ordinal).ToList();
+        if (chosen.Count == 0)
+        {
+            throw new FamilyRuleException("A group needs at least one section.");
+        }
+
+        if (chosen.FirstOrDefault(s => !GroupSections.All.Contains(s)) is { } unknown)
+        {
+            throw new FamilyRuleException($"Unknown section: {unknown}.");
+        }
+
+        // Stored in the app's order, so two phones choosing the same sections write the same record.
+        Sections = GroupSections.All.Where(chosen.Contains).ToList();
+    }
+
+    /// <summary>Turns reading bills with AI on or off for the whole group.</summary>
+    public void SetAiReading(bool on, string changedBy)
+    {
+        RequireAdmin(changedBy);
+        AiReading = on;
+    }
+
     private void RequireAdmin(string memberId)
     {
         if (!IsAdmin(memberId))
@@ -205,3 +246,15 @@ public sealed class Family : IVersioned
 }
 
 public sealed class FamilyRuleException(string message) : Exception(message);
+
+/// <summary>The sections a group can use (one tab each, or a part of one). Stored by these names: never rename one.</summary>
+public static class GroupSections
+{
+    public const string Lists = "lists";
+    public const string Expenses = "expenses";
+    public const string Food = "food";
+    public const string Medicines = "medicines";
+    public const string Travel = "travel";
+
+    public static readonly IReadOnlyList<string> All = [Lists, Expenses, Food, Medicines, Travel];
+}

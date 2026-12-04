@@ -132,8 +132,11 @@ public sealed partial class FamilySync
             return false;
         }
 
-        // Nothing else may change: same name, relay, epoch, and the same other members with the same roles.
-        if (incoming.Name != local.Name || incoming.Currency != local.Currency || incoming.RelayTopic != local.RelayTopic || incoming.KeyEpoch != local.KeyEpoch || incoming.Members.Count != local.Members.Count)
+        // Nothing else may change: same name, settings (a leaving member mustn't switch on AI or sections on the way
+        // out), relay, epoch, and the same other members with the same roles.
+        if (incoming.Name != local.Name || incoming.Currency != local.Currency || incoming.AiReading != local.AiReading
+            || !SameSections(incoming.Sections, local.Sections)
+            || incoming.RelayTopic != local.RelayTopic || incoming.KeyEpoch != local.KeyEpoch || incoming.Members.Count != local.Members.Count)
         {
             return false;
         }
@@ -141,6 +144,9 @@ public sealed partial class FamilySync
         return local.Members.Where(m => m.MemberId != author).All(m =>
             incoming.Find(m.MemberId) is { } x && x.Role == m.Role && x.RemovedAt == m.RemovedAt);
     }
+
+    private static bool SameSections(List<string>? a, List<string>? b) =>
+        a is null ? b is null : b is not null && a.SequenceEqual(b, StringComparer.Ordinal);
 
     /// <summary>One admin acts for automatic tasks so two admins don't rotate at once: the lowest member id.</summary>
     private static string? LeadAdmin(Family family) =>

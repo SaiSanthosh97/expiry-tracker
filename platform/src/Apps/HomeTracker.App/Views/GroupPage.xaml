@@ -79,6 +79,46 @@
                     <Label Text="Currency for spending" Style="{StaticResource SectionLabel}" />
                     <Picker ItemsSource="{Binding Currencies}" SelectedItem="{Binding Currency}" IsEnabled="{Binding IsAdmin}" />
 
+                    <!-- What this group uses: everyone in the group sees everything in the sections it uses. -->
+                    <Label Text="What this group uses" Style="{StaticResource SectionLabel}" />
+                    <Border Style="{StaticResource Card}" Padding="16,6">
+                        <VerticalStackLayout>
+                            <Grid ColumnDefinitions="*,Auto" MinimumHeightRequest="48">
+                                <Label Text="Lists &amp; to-dos" VerticalOptions="Center" FontSize="16" />
+                                <Switch Grid.Column="1" IsToggled="{Binding UsesLists}" IsEnabled="{Binding IsAdmin}" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto" MinimumHeightRequest="48">
+                                <Label Text="Expenses" VerticalOptions="Center" FontSize="16" />
+                                <Switch Grid.Column="1" IsToggled="{Binding UsesExpenses}" IsEnabled="{Binding IsAdmin}" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto" MinimumHeightRequest="48">
+                                <Label Text="Use It Before: food" VerticalOptions="Center" FontSize="16" />
+                                <Switch Grid.Column="1" IsToggled="{Binding UsesFood}" IsEnabled="{Binding IsAdmin}" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto" MinimumHeightRequest="48">
+                                <Label Text="Use It Before: medicines" VerticalOptions="Center" FontSize="16" />
+                                <Switch Grid.Column="1" IsToggled="{Binding UsesMedicines}" IsEnabled="{Binding IsAdmin}" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto" MinimumHeightRequest="48">
+                                <Label Text="Travel" VerticalOptions="Center" FontSize="16" />
+                                <Switch Grid.Column="1" IsToggled="{Binding UsesTravel}" IsEnabled="{Binding IsAdmin}" />
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Border>
+                    <Label Text="Everyone in the group sees everything in the sections it uses." Style="{StaticResource Subtle}" />
+
+                    <Label Text="Reading bills" Style="{StaticResource SectionLabel}" />
+                    <Border Style="{StaticResource Card}" Padding="16,10">
+                        <VerticalStackLayout Spacing="6">
+                            <Grid ColumnDefinitions="*,Auto" MinimumHeightRequest="48">
+                                <Label Text="Use AI to read bills" VerticalOptions="Center" FontSize="16" FontFamily="OpenSansSemibold" />
+                                <Switch Grid.Column="1" IsToggled="{Binding AiReading}" IsEnabled="{Binding IsAdmin}" />
+                            </Grid>
+                            <Label Text="{Binding AiText}" Style="{StaticResource Subtle}" />
+                            <Label Text="Only an admin of the group can change this. Passports and visas are never sent." Style="{StaticResource Subtle}" />
+                        </VerticalStackLayout>
+                    </Border>
+
                     <Label Text="Only this group's phones can read its lists. The relay that carries the changes sees only scrambled data." Style="{StaticResource Subtle}" />
                 </VerticalStackLayout>
 

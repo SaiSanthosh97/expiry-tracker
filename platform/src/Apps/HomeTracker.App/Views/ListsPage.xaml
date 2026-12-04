@@ -32,8 +32,12 @@
                         <Label Text="Someone wants to join this group. Tap to check their code and let them in." FontFamily="OpenSansSemibold" />
                     </Border>
 
+                    <Border Style="{StaticResource Card}" Padding="16" IsVisible="{Binding SectionOff}">
+                        <Label Text="{Binding SectionOffText}" />
+                    </Border>
+
                     <!-- Option B: the Lists tab shows monthly lists and to-dos; the Expenses tab (same page) shows expense lists. -->
-                    <VerticalStackLayout IsVisible="{Binding ShowLists}" Spacing="10">
+                    <VerticalStackLayout IsVisible="{Binding ListsVisible}" Spacing="10">
                     <Grid ColumnDefinitions="*,Auto">
                         <Label Text="Monthly lists" Style="{StaticResource SectionLabel}" />
                         <Button Grid.Column="1" Text="+ New" Command="{Binding NewMonthlyCommand}" Style="{StaticResource LinkButton}" VerticalOptions="End" />
@@ -61,7 +65,7 @@
                     </VerticalStackLayout>
                     </VerticalStackLayout>
 
-                    <VerticalStackLayout IsVisible="{Binding ShowExpenses}" Spacing="10">
+                    <VerticalStackLayout IsVisible="{Binding ExpensesVisible}" Spacing="10">
                     <Grid ColumnDefinitions="*,Auto">
                         <Label Text="Expenses" Style="{StaticResource SectionLabel}" />
                         <Button Grid.Column="1" Text="+ New" Command="{Binding NewExpensesCommand}" Style="{StaticResource LinkButton}" VerticalOptions="End" />
@@ -89,7 +93,7 @@
                     </VerticalStackLayout>
                     </VerticalStackLayout>
 
-                    <VerticalStackLayout IsVisible="{Binding ShowLists}" Spacing="10">
+                    <VerticalStackLayout IsVisible="{Binding ListsVisible}" Spacing="10">
                     <Grid ColumnDefinitions="*,Auto">
                         <Label Text="To-do lists" Style="{StaticResource SectionLabel}" />
                         <Button Grid.Column="1" Text="+ New" Command="{Binding NewTodoCommand}" Style="{StaticResource LinkButton}" VerticalOptions="End" />

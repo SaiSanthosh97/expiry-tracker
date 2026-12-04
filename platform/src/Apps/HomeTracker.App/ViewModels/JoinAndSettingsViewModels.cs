@@ -183,7 +183,7 @@ public sealed partial class SettingsViewModel(VaultHost host, AppSettings settin
         HasClaudeKey = await host.Services.ClaudeKeyAsync() is not null;
         UseClaude = settings.UseClaude && HasClaudeKey;
         ClaudeStatus = HasClaudeKey
-            ? $"Key saved on this phone (encrypted). Bills are read with {ClaudeReceiptReader.DefaultModel}, a few cents each, billed to your Anthropic account."
+            ? $"Key saved on this phone (encrypted). Bills are read with {ClaudeReceiptReader.DefaultModel}, a few cents each, billed to your Anthropic account. Only in groups whose admin turned on \"Use AI to read bills\" (More → Groups)."
             : "Off. Bills are read on the phone, for free. With your own Anthropic API key, Claude can read messy bills better.";
         Version = $"Version {UpdateService.CurrentVersion.ToString(3)}";
         _loading = false;

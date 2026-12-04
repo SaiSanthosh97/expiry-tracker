@@ -23,6 +23,18 @@ public partial class ListsViewModel(VaultHost host, AppSettings settings, SyncSc
     /// <summary>Expense lists (the Expenses tab).</summary>
     public virtual bool ShowExpenses => false;
 
+    [ObservableProperty]
+    public partial bool SectionOff { get; set; }
+
+    [ObservableProperty]
+    public partial string SectionOffText { get; set; } = "";
+
+    [ObservableProperty]
+    public partial bool ListsVisible { get; set; }
+
+    [ObservableProperty]
+    public partial bool ExpensesVisible { get; set; }
+
     private IReadOnlyList<Family> _groups = [];
     private IReadOnlyList<ShoppingList> _deleted = [];
 
@@ -89,6 +101,14 @@ public partial class ListsViewModel(VaultHost host, AppSettings settings, SyncSc
         }
 
         GroupName = removed.Contains(current.Id) ? $"{current.Name} (you were removed)" : current.Name;
+
+        // A group whose admin turned this section off: say so instead of showing its lists.
+        var section = ShowLists ? GroupSections.Lists : GroupSections.Expenses;
+        SectionOff = !current.Uses(section);
+        SectionOffText = $"{current.Name} doesn't use {(ShowLists ? "lists" : "expenses")}. "
+            + (current.IsAdmin(s.Session.MemberId) ? "You can turn it on in More → Groups." : "An admin of the group can turn it on.");
+        ListsVisible = ShowLists && !SectionOff;
+        ExpensesVisible = ShowExpenses && !SectionOff;
         Waiting = !FamilySync.Admitted(current);
         JoinRequests = current.IsAdmin(s.Session.MemberId) ? (await s.Sync.PendingJoinsAsync(current.Id)).Count : 0;
 

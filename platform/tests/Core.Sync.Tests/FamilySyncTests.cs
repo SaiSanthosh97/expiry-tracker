@@ -289,6 +289,55 @@ public sealed class FamilySyncTests : IDisposable
         Assert.Equal("Snacks", (await ravi.Notes.GetAsync(snacks.Id))!.Text);
     }
 
+    [Fact]
+    public async Task The_admins_choice_of_sections_and_ai_reaches_every_phone()
+    {
+        var (asha, ravi, group) = await GroupOfTwoAsync();
+        var mine = (await asha.Families.GetAsync(group.Id))!;
+        mine.SetSections([GroupSections.Lists, GroupSections.Expenses], asha.Id);
+        mine.SetAiReading(true, asha.Id);
+        await SaveGroupAsync(asha, mine);
+        await Rounds(asha, ravi);
+
+        var theirs = (await ravi.Families.GetAsync(group.Id))!;
+        Assert.True(theirs.AiReading);
+        Assert.Equal([GroupSections.Lists, GroupSections.Expenses], theirs.Sections);
+    }
+
+    [Fact]
+    public async Task A_member_who_is_not_an_admin_cannot_switch_on_ai_not_even_while_leaving()
+    {
+        var (asha, ravi, group) = await GroupOfTwoAsync();
+
+        // Ravi's phone (not an admin) writes the group record with AI on, bypassing the app's checks.
+        var forged = (await ravi.Families.GetAsync(group.Id))!;
+        forged.AiReading = true;
+        await SaveGroupAsync(ravi, forged);
+        await Rounds(ravi, asha);
+        Assert.False((await asha.Families.GetAsync(group.Id))!.AiReading);
+
+        // A member leaving may change only their own "removed" mark: not the AI setting on the way out.
+        var leaving = (await ravi.Families.GetAsync(group.Id))!;
+        leaving.Find(ravi.Id)!.RemovedAt = _clock.UtcNow;
+        leaving.AiReading = true;
+        leaving.Sections = [GroupSections.Travel];
+        await SaveGroupAsync(ravi, leaving);
+        await Rounds(ravi, asha);
+
+        var ashas = (await asha.Families.GetAsync(group.Id))!;
+        Assert.False(ashas.AiReading);
+        Assert.Null(ashas.Sections);
+        Assert.True(ashas.IsActiveMember(ravi.Id)); // the whole forged change was refused
+    }
+
+    /// <summary>Saves a changed group record on a phone and hands it to sync, the way the app's group screen does.</summary>
+    private static async Task SaveGroupAsync(Phone phone, Family group)
+    {
+        phone.Session.Stamp(group);
+        await phone.Families.SaveAsync(group);
+        await phone.Events.PublishAsync(new Vault.VaultChange(group.Id, Vault.RecordTypes.Family, group.Id));
+    }
+
     // ------------------------------------------------------------------ the relay's habits
 
     [Fact]
