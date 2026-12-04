@@ -21,6 +21,20 @@ public sealed class AppSettings
         set => P.Set("bills.claude", value);
     }
 
+    /// <summary>Ask for fingerprint / face / phone PIN when the app opens. Off until turned on in Settings.</summary>
+    public bool AppLock
+    {
+        get => P.Get("lock.enabled", false);
+        set => P.Set("lock.enabled", value);
+    }
+
+    /// <summary>Lock again after the app has been in the background this long.</summary>
+    public TimeSpan LockAfter
+    {
+        get => TimeSpan.FromSeconds(P.Get("lock.afterSeconds", 60));
+        set => P.Set("lock.afterSeconds", (int)value.TotalSeconds);
+    }
+
     public DateTimeOffset? LastUpdateCheck
     {
         get => P.Get("update.lastCheck", 0L) is var ms and > 0 ? DateTimeOffset.FromUnixTimeMilliseconds(ms) : null;

@@ -31,6 +31,7 @@ public static class MauiProgram
         services.AddSingleton<UpdateService>();
         services.AddSingleton<BillReading>();
         services.AddSingleton<Dialogs>();
+        services.AddSingleton<LockService>();
 
         // Screens (view models are transient: each visit starts fresh; the tabs are singletons).
         services.AddTransient<StartViewModel>();

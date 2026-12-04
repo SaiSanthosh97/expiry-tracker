@@ -156,11 +156,29 @@ public sealed partial class JoinViewModel(VaultHost host, AppSettings settings, 
     }
 }
 
-/// <summary>Your name, bill reading with Claude (optional, your own key), updates, about, erase.</summary>
-public sealed partial class SettingsViewModel(VaultHost host, AppSettings settings, UpdateService updates, Dialogs dialogs) : ObservableObject, ILoads
+/// <summary>Your name, the app lock, bill reading with Claude (optional, your own key), updates, about, erase.</summary>
+public sealed partial class SettingsViewModel(VaultHost host, AppSettings settings, UpdateService updates, Dialogs dialogs, LockService lockService) : ObservableObject, ILoads
 {
+    private static readonly (string Label, int Seconds)[] LockTimes =
+    [
+        ("Straight away", 0), ("After 1 minute", 60), ("After 5 minutes", 300), ("After 15 minutes", 900),
+    ];
+
     [ObservableProperty]
     public partial string Name { get; set; } = "";
+
+    /// <summary>Fingerprint / face / phone PIN when the app opens (this phone only).</summary>
+    [ObservableProperty]
+    public partial bool AppLock { get; set; }
+
+    /// <summary>The phone has no screen lock, so there is nothing to unlock with: the switch is off and explained.</summary>
+    [ObservableProperty]
+    public partial bool NoScreenLock { get; set; }
+
+    public IReadOnlyList<string> LockTimeNames { get; } = LockTimes.Select(t => t.Label).ToList();
+
+    [ObservableProperty]
+    public partial int LockTimeIndex { get; set; } = 1;
 
     [ObservableProperty]
     public partial bool UseClaude { get; set; }
@@ -186,7 +204,50 @@ public sealed partial class SettingsViewModel(VaultHost host, AppSettings settin
             ? $"Key saved on this phone (encrypted). Bills are read with {ClaudeReceiptReader.DefaultModel}, a few cents each, billed to your Anthropic account. Only in groups whose admin turned on \"Use AI to read bills\" (More → Groups)."
             : "Off. Bills are read on the phone, for free. With your own Anthropic API key, Claude can read messy bills better.";
         Version = $"Version {UpdateService.CurrentVersion.ToString(3)}";
+        NoScreenLock = !lockService.PhoneHasScreenLock;
+        AppLock = lockService.IsEnabled;
+        LockTimeIndex = Math.Max(0, Array.FindIndex(LockTimes, t => t.Seconds == (int)settings.LockAfter.TotalSeconds));
         _loading = false;
+    }
+
+    partial void OnAppLockChanged(bool value)
+    {
+        if (!_loading)
+        {
+            _ = SetAppLockAsync(value);
+        }
+    }
+
+    private async Task SetAppLockAsync(bool on)
+    {
+        if (on)
+        {
+            // Check it works on this phone before relying on it, so nobody locks themselves out.
+            if (!lockService.PhoneHasScreenLock || !await lockService.ConfirmIdentityAsync())
+            {
+                _loading = true;
+                AppLock = false;
+                _loading = false;
+                if (!lockService.PhoneHasScreenLock)
+                {
+                    await dialogs.AlertAsync("App lock", "This phone has no screen lock yet. Set a PIN, pattern or fingerprint in Android settings first.");
+                }
+
+                return;
+            }
+
+            lockService.MarkUnlocked();
+        }
+
+        settings.AppLock = on;
+    }
+
+    partial void OnLockTimeIndexChanged(int value)
+    {
+        if (!_loading && value >= 0 && value < LockTimes.Length)
+        {
+            settings.LockAfter = TimeSpan.FromSeconds(LockTimes[value].Seconds);
+        }
     }
 
     partial void OnUseClaudeChanged(bool value)

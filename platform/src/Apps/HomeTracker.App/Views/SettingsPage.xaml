@@ -14,6 +14,18 @@
                 <Button Grid.Column="1" Text="Change" Command="{Binding RenameCommand}" Style="{StaticResource LinkButton}" />
             </Grid>
 
+            <Label Text="App lock" Style="{StaticResource SectionLabel}" />
+            <Grid ColumnDefinitions="*,Auto" MinimumHeightRequest="48">
+                <Label Text="Lock with fingerprint, face or phone PIN" VerticalOptions="Center" />
+                <Switch Grid.Column="1" IsToggled="{Binding AppLock}" IsEnabled="{Binding NoScreenLock, Converter={StaticResource Not}}" />
+            </Grid>
+            <Label Text="This phone has no screen lock yet. Set a PIN, pattern or fingerprint in Android settings to use the app lock." Style="{StaticResource Subtle}" IsVisible="{Binding NoScreenLock}" />
+            <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding AppLock}">
+                <Label Text="Lock again" VerticalOptions="Center" />
+                <Picker Grid.Column="1" ItemsSource="{Binding LockTimeNames}" SelectedIndex="{Binding LockTimeIndex}" WidthRequest="170" />
+            </Grid>
+            <Label Text="Only on this phone. The app never sees your fingerprint or PIN: Android checks them." Style="{StaticResource Subtle}" />
+
             <Label Text="Reading bills" Style="{StaticResource SectionLabel}" />
             <Label Text="{Binding ClaudeStatus}" Style="{StaticResource Subtle}" />
             <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding HasClaudeKey}">

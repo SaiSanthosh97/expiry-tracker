@@ -5,7 +5,7 @@ using HomeTracker.App.Services;
 namespace HomeTracker.App.ViewModels;
 
 /// <summary>Decides where the app starts: first-launch setup, or the lists.</summary>
-public sealed class StartViewModel(VaultHost host, UpdateService updates)
+public sealed class StartViewModel(VaultHost host, UpdateService updates, LockService lockService)
 {
     public async Task RouteAsync()
     {
@@ -23,7 +23,14 @@ public sealed class StartViewModel(VaultHost host, UpdateService updates)
         }
 
         await Nav.HomeAsync();
-        ((App)Application.Current!).AfterOpen();
+        var app = (App)Application.Current!;
+        if (lockService.IsEnabled && !await lockService.UnlockAsync())
+        {
+            await app.ShowLockAsync(); // cancelled or failed: stay locked until they try again
+            return;
+        }
+
+        app.AfterOpen();
         _ = updates.OfferIfDueAsync();
     }
 }
