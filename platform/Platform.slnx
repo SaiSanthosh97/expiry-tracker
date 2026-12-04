@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/Components/">
+    <Project Path="src/Components/Core.AppUpdater/Core.AppUpdater.csproj" />
+    <Project Path="src/Components/Core.Common/Core.Common.csproj" />
+    <Project Path="src/Components/Core.Families/Core.Families.csproj" />
+    <Project Path="src/Components/Core.Relay/Core.Relay.csproj" />
+    <Project Path="src/Components/Core.Security/Core.Security.csproj" />
+    <Project Path="src/Components/Core.Vault/Core.Vault.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Core.AppUpdater.Tests/Core.AppUpdater.Tests.csproj" />
+    <Project Path="tests/Core.Common.Tests/Core.Common.Tests.csproj" />
+    <Project Path="tests/Core.Families.Tests/Core.Families.Tests.csproj" />
+    <Project Path="tests/Core.Relay.Tests/Core.Relay.Tests.csproj" />
+    <Project Path="tests/Core.Security.Tests/Core.Security.Tests.csproj" />
+  </Folder>
+</Solution>

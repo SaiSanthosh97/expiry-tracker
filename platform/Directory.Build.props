@@ -1,0 +1,31 @@
+<Project>
+  <!--
+    The merged app's shared core (Use It Before + Family Lists + Travel Vault), brought in from Family Lists.
+    It sits beside Use It Before's own projects (src/, tests/) without touching them, until those are moved
+    onto it. Its own name prefix keeps its assemblies apart from Use It Before's Core.Sync, Core.Relay and the rest.
+    Note: the encryption and message labels inside the code ("familylists/…", "fl1:", "fl2.") are kept on
+    purpose, so phones that have moved can keep syncing with Family Lists phones that haven't yet.
+  -->
+  <PropertyGroup>
+    <RootNamespace>HomeTracker.Platform.$(MSBuildProjectName)</RootNamespace>
+    <AssemblyName>HomeTracker.Platform.$(MSBuildProjectName)</AssemblyName>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Authors>SaiSanthosh97</Authors>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+
+  <!-- Local Android builds: use the standard SDK/JDK locations when not given on the command line (CI passes its own). -->
+  <PropertyGroup>
+    <AndroidSdkDirectory Condition="'$(AndroidSdkDirectory)' == '' and Exists('$(LOCALAPPDATA)\Android\Sdk')">$(LOCALAPPDATA)\Android\Sdk</AndroidSdkDirectory>
+    <JavaSdkDirectory Condition="'$(JavaSdkDirectory)' == '' and '$(JAVA_HOME)' != ''">$(JAVA_HOME)</JavaSdkDirectory>
+  </PropertyGroup>
+
+  <!-- Test projects can see internal members of the component they test. -->
+  <ItemGroup Condition="!$(MSBuildProjectName.EndsWith('.Tests')) and !$(MSBuildProjectName.EndsWith('.App'))">
+    <InternalsVisibleTo Include="HomeTracker.Platform.$(MSBuildProjectName).Tests" />
+  </ItemGroup>
+</Project>
