@@ -7,6 +7,7 @@
     <Project Path="src/Components/Core.Security/Core.Security.csproj" />
     <Project Path="src/Components/Core.Sync/Core.Sync.csproj" />
     <Project Path="src/Components/Core.Vault/Core.Vault.csproj" />
+    <Project Path="src/Components/Core.Vision/Core.Vision.csproj" />
     <Project Path="src/Components/Storage.Sqlite/Storage.Sqlite.csproj" />
   </Folder>
   <Folder Name="/Components/Android/">
@@ -14,6 +15,7 @@
     <Project Path="src/Components/Device.Files/Device.Files.csproj" />
     <Project Path="src/Components/Device.Reminders/Device.Reminders.csproj" />
     <Project Path="src/Components/Device.Security/Device.Security.csproj" />
+    <Project Path="src/Components/Device.Vision/Device.Vision.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Core.AppUpdater.Tests/Core.AppUpdater.Tests.csproj" />
@@ -22,6 +24,7 @@
     <Project Path="tests/Core.Relay.Tests/Core.Relay.Tests.csproj" />
     <Project Path="tests/Core.Security.Tests/Core.Security.Tests.csproj" />
     <Project Path="tests/Core.Sync.Tests/Core.Sync.Tests.csproj" />
+    <Project Path="tests/Core.Vision.Tests/Core.Vision.Tests.csproj" />
     <Project Path="tests/Storage.Sqlite.Tests/Storage.Sqlite.Tests.csproj" />
   </Folder>
 </Solution>

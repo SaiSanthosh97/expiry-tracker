@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- The types for reading photos and PDFs on the phone (text with positions, barcodes, PDF pages), shared by
+         every section. Plain .NET: the Android readers are in Device.Vision. -->
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+
+</Project>
