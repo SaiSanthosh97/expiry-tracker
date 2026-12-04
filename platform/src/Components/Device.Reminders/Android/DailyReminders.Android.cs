@@ -28,9 +28,17 @@ public static partial class DailyReminders
 
     static partial void PlatformInitialize() => EnsureChannel();
 
-    /// <summary>Schedules (or replaces) the next daily check at the user's reminder time.</summary>
+    /// <summary>
+    /// Schedules (or replaces) the next daily check at the user's reminder time. Does nothing in an app that never
+    /// called <see cref="Initialize"/> (one without the daily reminder), so a restart doesn't set an alarm nobody answers.
+    /// </summary>
     public static void Schedule()
     {
+        if (Options is null)
+        {
+            return;
+        }
+
         var next = NextOccurrence(DateTime.Now, ReminderTime);
         var triggerAt = new DateTimeOffset(next).ToUnixTimeMilliseconds();
 

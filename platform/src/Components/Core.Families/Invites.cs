@@ -62,7 +62,7 @@ public static class InviteCodec
 
     /// <summary>A friendly message to paste into WhatsApp, with the code on its own line.</summary>
     public static string ShareText(RemoteInvite invite) =>
-        $"Join our group \"{invite.FamilyName}\" in Family Lists.\nOpen Family Lists → Join a group → paste this code:\n\n{Encode(invite)}";
+        $"Join our group \"{invite.FamilyName}\" in our family app.\nOpen the app → Join a group → paste this code:\n\n{Encode(invite)}";
 
     /// <summary>Finds and decodes an invite inside any text (the whole pasted message is fine).</summary>
     /// <returns>An <see cref="InPersonInvite"/>, a <see cref="RemoteInvite"/>, or null if none / expired / malformed.</returns>

@@ -24,6 +24,9 @@
     <Project Path="src/Components/Device.Security/Device.Security.csproj" />
     <Project Path="src/Components/Device.Vision/Device.Vision.csproj" />
   </Folder>
+  <Folder Name="/Apps/">
+    <Project Path="src/Apps/HomeTracker.App/HomeTracker.App.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Core.AppUpdater.Tests/Core.AppUpdater.Tests.csproj" />
     <Project Path="tests/Core.Common.Tests/Core.Common.Tests.csproj" />

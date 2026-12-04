@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<views:VaultPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:views="clr-namespace:HomeTracker.App.Views"
+             xmlns:vm="clr-namespace:HomeTracker.App.ViewModels"
+             x:Class="HomeTracker.App.Views.ListsPage"
+             x:DataType="vm:ListsViewModel"
+             Title="{Binding GroupName}">
+    <RefreshView IsRefreshing="{Binding IsRefreshing}" Command="{Binding RefreshCommand}">
+        <ScrollView>
+            <VerticalStackLayout Padding="16,8,16,32" Spacing="10">
+
+                <!-- No group yet -->
+                <VerticalStackLayout IsVisible="{Binding HasGroup, Converter={StaticResource Not}}" Spacing="12" Margin="0,24,0,0">
+                    <Label Text="No group yet" Style="{StaticResource Heading}" />
+                    <Label Text="Start a group for your household, or join the group someone invited you to." />
+                    <Button Text="Start a group" Command="{Binding CreateGroupCommand}" />
+                    <Button Text="Join a group" Command="{Binding JoinCommand}" Style="{StaticResource OutlineButton}" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout IsVisible="{Binding HasGroup}" Spacing="10">
+                    <Button Text="Switch group ▾" Command="{Binding SwitchGroupCommand}" Style="{StaticResource LinkButton}" HorizontalOptions="Start" IsVisible="{Binding CanSwitch}" />
+
+                    <Border Style="{StaticResource Card}" Padding="14" IsVisible="{Binding Waiting}" Stroke="{StaticResource Warning}">
+                        <Label Text="Waiting for the person who invited you to let you in. The lists appear once they have." />
+                    </Border>
+
+                    <Border Style="{StaticResource Card}" Padding="14" IsVisible="{Binding JoinRequests, Converter={StaticResource Any}}" Stroke="{StaticResource Warning}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ReviewRequestsCommand}" />
+                        </Border.GestureRecognizers>
+                        <Label Text="Someone wants to join this group. Tap to check their code and let them in." FontFamily="OpenSansSemibold" />
+                    </Border>
+
+                    <!-- Option B: the Lists tab shows monthly lists and to-dos; the Expenses tab (same page) shows expense lists. -->
+                    <VerticalStackLayout IsVisible="{Binding ShowLists}" Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="Monthly lists" Style="{StaticResource SectionLabel}" />
+                        <Button Grid.Column="1" Text="+ New" Command="{Binding NewMonthlyCommand}" Style="{StaticResource LinkButton}" VerticalOptions="End" />
+                    </Grid>
+                    <Border Style="{StaticResource Card}" Padding="16" IsVisible="{Binding NoMonthly}">
+                        <VerticalStackLayout Spacing="10">
+                            <Label Text="Make one for groceries. Each month starts as a copy of last month's list." />
+                            <Button Text="Create a groceries list" Command="{Binding NewMonthlyCommand}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Monthly}" Spacing="8">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ListRow">
+                                <Border Style="{StaticResource Card}" Padding="16,14">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding OpenCommand, Source={RelativeSource AncestorType={x:Type vm:ListsViewModel}}, x:DataType=vm:ListsViewModel}" CommandParameter="{Binding .}" />
+                                    </Border.GestureRecognizers>
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                        <Label Text="{Binding Name}" FontFamily="OpenSansSemibold" FontSize="20" VerticalOptions="Center" />
+                                        <Label Grid.Column="1" Text="{Binding Status}" TextColor="{Binding StatusColor}" FontSize="16" FontFamily="OpenSansSemibold" VerticalOptions="Center" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout IsVisible="{Binding ShowExpenses}" Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="Expenses" Style="{StaticResource SectionLabel}" />
+                        <Button Grid.Column="1" Text="+ New" Command="{Binding NewExpensesCommand}" Style="{StaticResource LinkButton}" VerticalOptions="End" />
+                    </Grid>
+                    <Border Style="{StaticResource Card}" Padding="16" IsVisible="{Binding NoExpenses}">
+                        <VerticalStackLayout Spacing="10">
+                            <Label Text="Track rent, bills, fees and EMIs. Each month starts with last month's expenses and amounts, so nothing is forgotten." />
+                            <Button Text="Create an expenses list" Command="{Binding NewExpensesCommand}" Style="{StaticResource OutlineButton}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding ExpenseLists}" Spacing="8">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ListRow">
+                                <Border Style="{StaticResource Card}" Padding="16,14">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding OpenCommand, Source={RelativeSource AncestorType={x:Type vm:ListsViewModel}}, x:DataType=vm:ListsViewModel}" CommandParameter="{Binding .}" />
+                                    </Border.GestureRecognizers>
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                        <Label Text="{Binding Name}" FontFamily="OpenSansSemibold" FontSize="20" VerticalOptions="Center" />
+                                        <Label Grid.Column="1" Text="{Binding Status}" TextColor="{Binding StatusColor}" FontSize="16" FontFamily="OpenSansSemibold" VerticalOptions="Center" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout IsVisible="{Binding ShowLists}" Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="To-do lists" Style="{StaticResource SectionLabel}" />
+                        <Button Grid.Column="1" Text="+ New" Command="{Binding NewTodoCommand}" Style="{StaticResource LinkButton}" VerticalOptions="End" />
+                    </Grid>
+                    <Label Text="For chores, errands, trip packing, anything." Style="{StaticResource Subtle}" IsVisible="{Binding NoTodos}" />
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Todos}" Spacing="8">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ListRow">
+                                <Border Style="{StaticResource Card}" Padding="16,14">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding OpenCommand, Source={RelativeSource AncestorType={x:Type vm:ListsViewModel}}, x:DataType=vm:ListsViewModel}" CommandParameter="{Binding .}" />
+                                    </Border.GestureRecognizers>
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                        <Label Text="{Binding Name}" FontFamily="OpenSansSemibold" FontSize="20" VerticalOptions="Center" />
+                                        <Label Grid.Column="1" Text="{Binding Status}" TextColor="{Binding StatusColor}" FontSize="16" VerticalOptions="Center" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+
+                    <Button Text="Import a note (Keep, Samsung Notes…)" Command="{Binding ImportCommand}" Style="{StaticResource OutlineButton}" Margin="0,18,0,0" />
+                    </VerticalStackLayout>
+                    <Button Text="Recently deleted" Command="{Binding RecentlyDeletedCommand}" Style="{StaticResource LinkButton}" HorizontalOptions="Center" IsVisible="{Binding HasDeleted}" />
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+    </RefreshView>
+</views:VaultPage>
