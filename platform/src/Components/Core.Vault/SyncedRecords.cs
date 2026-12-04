@@ -3,7 +3,8 @@ using HomeTracker.Platform.Core.Common;
 namespace HomeTracker.Platform.Core.Vault;
 
 /// <summary>A record as sync sends it: its group, its JSON and its version.</summary>
-public sealed record SyncedRecord(string FamilyId, string Payload, HybridTimestamp Version);
+/// <param name="NewFiles">Files this phone added to the record (see <see cref="ISyncedFiles"/>): sync sends each one once, right away, instead of waiting to be asked.</param>
+public sealed record SyncedRecord(string FamilyId, string Payload, HybridTimestamp Version, IReadOnlyList<string>? NewFiles = null);
 
 /// <summary>
 /// One kind of record that family sync carries (lists, months, items, bills, bill lines). Sync itself knows nothing
