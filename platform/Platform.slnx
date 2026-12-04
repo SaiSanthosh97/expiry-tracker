@@ -10,6 +10,13 @@
     <Project Path="src/Components/Core.Vision/Core.Vision.csproj" />
     <Project Path="src/Components/Storage.Sqlite/Storage.Sqlite.csproj" />
   </Folder>
+  <Folder Name="/Sections/Lists/">
+    <Project Path="src/Components/Core.Bills/Core.Bills.csproj" />
+    <Project Path="src/Components/Core.ClaudeReader/Core.ClaudeReader.csproj" />
+    <Project Path="src/Components/Core.Lists/Core.Lists.csproj" />
+    <Project Path="src/Components/Core.Receipts/Core.Receipts.csproj" />
+    <Project Path="src/Components/Storage.Lists/Storage.Lists.csproj" />
+  </Folder>
   <Folder Name="/Components/Android/">
     <Project Path="src/Components/Device.BackgroundWork/Device.BackgroundWork.csproj" />
     <Project Path="src/Components/Device.Files/Device.Files.csproj" />
@@ -26,5 +33,13 @@
     <Project Path="tests/Core.Sync.Tests/Core.Sync.Tests.csproj" />
     <Project Path="tests/Core.Vision.Tests/Core.Vision.Tests.csproj" />
     <Project Path="tests/Storage.Sqlite.Tests/Storage.Sqlite.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tests/Lists/">
+    <Project Path="tests/Core.Bills.Tests/Core.Bills.Tests.csproj" />
+    <Project Path="tests/Core.ClaudeReader.Tests/Core.ClaudeReader.Tests.csproj" />
+    <Project Path="tests/Core.Lists.Tests/Core.Lists.Tests.csproj" />
+    <Project Path="tests/Core.Receipts.Tests/Core.Receipts.Tests.csproj" />
+    <Project Path="tests/Lists.Sync.Tests/Lists.Sync.Tests.csproj" />
+    <Project Path="tests/Storage.Lists.Tests/Storage.Lists.Tests.csproj" />
   </Folder>
 </Solution>

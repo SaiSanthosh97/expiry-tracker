@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Reading a shop receipt without AI: OCR word boxes → rows → product lines with prices, plus store, date and
+         totals. The OCR / barcode / PDF types are the shared ones in Core.Vision. -->
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Core.Vision\Core.Vision.csproj" />
+  </ItemGroup>
+
+</Project>

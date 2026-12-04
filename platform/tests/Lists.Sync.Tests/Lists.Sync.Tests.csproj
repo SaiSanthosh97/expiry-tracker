@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The lists section over real sync: several complete phones through an in-memory relay that forgets like ntfy.sh. -->
+  <ItemGroup>
+    <ProjectReference Include="../../src/Components/Core.Sync/Core.Sync.csproj" />
+    <ProjectReference Include="../../src/Components/Storage.Lists/Storage.Lists.csproj" />
+  </ItemGroup>
+
+</Project>
