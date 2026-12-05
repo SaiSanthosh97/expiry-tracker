@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<views:VaultPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:views="clr-namespace:HomeTracker.App.Views"
+             xmlns:vm="clr-namespace:HomeTracker.App.ViewModels"
+             xmlns:s="clr-namespace:HomeTracker.App.Resources.Strings"
+             x:Class="HomeTracker.App.Views.TrackedItemPage"
+             x:DataType="vm:TrackedItemViewModel"
+             Title="{Binding Name}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="12">
+
+            <!-- Photo of the product, so it's easy to recognise -->
+            <Border IsVisible="{Binding HasPhoto}" StrokeThickness="0" StrokeShape="RoundRectangle 14" HeightRequest="240"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource CardLight}, Dark={StaticResource CardDark}}">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding ViewPhotoCommand}" />
+                </Border.GestureRecognizers>
+                <Image Source="{Binding Photo}" Aspect="AspectFit" />
+            </Border>
+
+            <Border IsVisible="{Binding HasPhotoComing}" Style="{StaticResource Card}" Padding="14">
+                <Label Text="{Binding PhotoComing}" Style="{StaticResource Subtle}" />
+            </Border>
+
+            <!-- Big status banner -->
+            <Border BackgroundColor="{Binding StatusColor}" StrokeThickness="0" StrokeShape="RoundRectangle 14" Padding="18,16">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="{Binding StatusText}" TextColor="White" FontFamily="OpenSansSemibold" FontSize="24" />
+                    <Label Text="{Binding LastDayText}" TextColor="White" FontSize="17" />
+                </VerticalStackLayout>
+            </Border>
+
+            <VerticalStackLayout Spacing="2">
+                <Label Text="{Binding Name}" Style="{StaticResource Heading}" />
+                <Label Text="{Binding Category}" Style="{StaticResource Subtle}" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Details}" Spacing="6">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:DetailRow">
+                        <Grid ColumnDefinitions="140,*">
+                            <Label Text="{Binding Label}" Style="{StaticResource Subtle}" />
+                            <Label Grid.Column="1" Text="{Binding Value}" />
+                        </Grid>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <Button Text="{x:Static s:AppResources.Item_OpenedToday}" Command="{Binding MarkOpenedCommand}"
+                    IsVisible="{Binding CanMarkOpened}" Style="{StaticResource OutlineButton}" Margin="0,8,0,0" />
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                <Button Text="{x:Static s:AppResources.Item_UsedUp}" Command="{Binding UsedUpCommand}"
+                        BackgroundColor="{StaticResource Fresh}" TextColor="White" HeightRequest="64" />
+                <Button Grid.Column="1" Text="{x:Static s:AppResources.Item_Thrown}" Command="{Binding ThrownCommand}"
+                        BackgroundColor="{StaticResource Expired}" TextColor="White" HeightRequest="64" />
+            </Grid>
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12" Margin="0,8,0,0">
+                <Button Text="{x:Static s:AppResources.Item_Edit}" Command="{Binding EditCommand}" Style="{StaticResource OutlineButton}" />
+                <Button Grid.Column="1" Text="{x:Static s:AppResources.Item_Delete}" Command="{Binding DeleteCommand}" Style="{StaticResource OutlineButton}"
+                        TextColor="{StaticResource Expired}" BorderColor="{StaticResource Expired}" />
+            </Grid>
+        </VerticalStackLayout>
+    </ScrollView>
+</views:VaultPage>

@@ -34,6 +34,8 @@
 		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#15803D" />
 		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#15803D" BaseSize="128,128" />
 		<MauiFont Include="Resources\Fonts\*" />
+		<!-- Use It Before's screen text (its screens came over with their wording). -->
+		<EmbeddedResource Update="Resources\Strings\AppResources.resx" StronglyTypedLanguage="CSharp" StronglyTypedClassName="AppResources" StronglyTypedNamespace="HomeTracker.App.Resources.Strings" StronglyTypedFileName="$(IntermediateOutputPath)AppResources.Designer.cs" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -54,6 +56,10 @@
 		<ProjectReference Include="..\..\Components\Device.BackgroundWork\Device.BackgroundWork.csproj" />
 		<ProjectReference Include="..\..\Components\Device.Files\Device.Files.csproj" />
 		<ProjectReference Include="..\..\Components\Device.Reminders\Device.Reminders.csproj" />
+		<ProjectReference Include="..\..\Components\Storage.UseItBefore\Storage.UseItBefore.csproj" />
+		<ProjectReference Include="..\..\Components\Core.LabelCapture\Core.LabelCapture.csproj" />
+		<ProjectReference Include="..\..\Components\Core.ProductCatalog\Core.ProductCatalog.csproj" />
+		<ProjectReference Include="..\..\Components\Device.HomeWidget\Device.HomeWidget.csproj" />
 	</ItemGroup>
 
 </Project>

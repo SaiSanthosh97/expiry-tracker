@@ -54,7 +54,7 @@ public sealed partial class FamilySync
                 }
 
                 var asked = await _settings.GetTimeAsync(Keys.FileRequested(file.Id), ct);
-                if (asked is null || _session.Now - asked > _options.FileRequestEvery)
+                if (asked is null || _askForFilesNow || _session.Now - asked > _options.FileRequestEvery)
                 {
                     missing.Add(file.Id);
                 }

@@ -18,5 +18,10 @@ public partial class AppShell : Shell
         // Under the More tab (option B).
         Routing.RegisterRoute("group", typeof(GroupPage));
         Routing.RegisterRoute("settings", typeof(SettingsPage));
+        Routing.RegisterRoute("reminders", typeof(ReminderSettingsPage));
+        // Use It Before tab.
+        Routing.RegisterRoute("uib-item", typeof(TrackedItemPage));
+        Routing.RegisterRoute("uib-add", typeof(AddTrackedPage));
+        Routing.RegisterRoute("uib-attention", typeof(AttentionPage));
     }
 }

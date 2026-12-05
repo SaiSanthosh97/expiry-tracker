@@ -113,6 +113,27 @@ public sealed class UseItBeforeSyncTests : IDisposable
     }
 
     [Fact]
+    public async Task Pulling_to_refresh_asks_for_a_missing_photo_again_straight_away()
+    {
+        var (asha, ravi, group) = await GroupOfTwoAsync();
+        byte[] jpeg = [0xFF, 0xD8, 4, 4, 4, 0xFF, 0xD9];
+        await asha.Items.SaveAsync(Ketchup(group.Id, asha.Items.Today) with { PhotoId = await asha.Photos.KeepAsync(group.Id, jpeg), PhotoSize = jpeg.Length });
+        await asha.SyncAsync();
+        _clock.Advance(TimeSpan.FromHours(4)); // the relay keeps files 3 hours: the photo is gone, the item isn't
+        await ravi.SyncAsync();                // gets the item, asks for the photo
+        await asha.SyncAsync();                // sends it again...
+        _clock.Advance(TimeSpan.FromHours(4)); // ...but Ravi's phone is off until that copy is gone too
+        await Rounds(ravi, asha);
+        var item = Assert.Single(await ravi.Items.OpenAsync(group.Id)).Item;
+        Assert.Null(await ravi.Photos.ReadAsync(item)); // asked 4 hours ago: an ordinary sync waits before asking again
+
+        await ravi.Sync.SyncAllAsync(askForMissingFilesNow: true);
+        await asha.SyncAsync();
+        await ravi.SyncAsync();
+        Assert.Equal(jpeg, await ravi.Photos.ReadAsync(item));
+    }
+
+    [Fact]
     public async Task Clean_up_removes_unused_item_photos_but_never_another_sections_files()
     {
         var (asha, _, group) = await GroupOfTwoAsync();

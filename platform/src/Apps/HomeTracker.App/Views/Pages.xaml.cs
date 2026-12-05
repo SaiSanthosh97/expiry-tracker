@@ -66,10 +66,6 @@ public class ComingSoonPage : ContentPage
     }
 }
 
-public sealed class UseItBeforeTabPage() : ComingSoonPage(
-    "Use It Before",
-    "Food, sweets and medicines with their dates, and dose reminders, come here in the next stage of the preview. Until then, keep using the Use It Before app.");
-
 public sealed class TravelTabPage() : ComingSoonPage(
     "Travel",
     "Tickets, trips, passports and visas come here, behind the fingerprint lock, in a later stage of the preview. Until then, keep using the Travel Vault app.");
@@ -193,6 +189,7 @@ public sealed class MorePage : ContentPage
             {
                 Link("Groups", "People, invites, and what each group uses", "group"),
                 Link("Settings", "Your name, app lock, updates", "settings"),
+                Link("Reminders", "When Use It Before reminds you, and keeping reminders working", "reminders"),
             },
         };
     }

@@ -20,7 +20,7 @@ public sealed class VaultHost(AppSettings settings, HttpClient http) : IVaultCha
 
     public static string Folder => Path.Combine(FileSystem.AppDataDirectory, "vault");
 
-    private VaultBootstrapper Boot => new(Folder, _keyVault, SystemClock.Instance, [HomeTracker.Platform.Storage.Lists.ListsSchema.Module]);
+    private VaultBootstrapper Boot => new(Folder, _keyVault, SystemClock.Instance, [HomeTracker.Platform.Storage.Lists.ListsSchema.Module, HomeTracker.Platform.Storage.UseItBefore.UseItBeforeSchema.Module]);
 
     public bool IsSetUp => Boot.IsSetUp;
 

@@ -1,4 +1,7 @@
 using HomeTracker.Platform.Core.Bills;
+using HomeTracker.Platform.Core.Items;
+using HomeTracker.Platform.Core.Medicines;
+using HomeTracker.Platform.Core.ShelfLife;
 using HomeTracker.Platform.Core.Lists;
 using HomeTracker.Platform.Core.Relay;
 using HomeTracker.Platform.Core.Security;
@@ -7,6 +10,7 @@ using HomeTracker.Platform.Core.Vault;
 using HomeTracker.Platform.Device.Vision;
 using HomeTracker.Platform.Storage.Lists;
 using HomeTracker.Platform.Storage.Sqlite;
+using HomeTracker.Platform.Storage.UseItBefore;
 
 namespace HomeTracker.App.Services;
 
@@ -33,13 +37,26 @@ public sealed class AppServices : IDisposable
         var photos = new FileVault(vault.FilesFolder);
         Bills = new BillService(Session, BillRepository, ListRepository, Lists, Events, photos, new SqliteFileKeyStore(db));
         Spending = new SpendingService(ListRepository, BillRepository);
+
+        // Use It Before: items (food and medicine packs) with their photos, and medicines.
+        ItemRepository = new SqliteItemRepository(db);
+        MedicineRepository = new SqliteMedicineRepository(db);
+        Catalog = new ShelfLifeCatalog();
+        Items = new ItemService(Session, ItemRepository, new ItemEvaluator(Catalog), Events);
+        ItemPhotos = new ItemPhotos(Session, ItemRepository, photos, new SqliteFileKeyStore(db));
+        Medicines = new MedicineService(Session, MedicineRepository, Events);
         TextRecognizer = new MlKitTextRecognizer();
         BarcodeScanner = new MlKitBarcodeScanner();
         PdfRasterizer = new AndroidPdfRasterizer();
 
         Sync = new FamilySync(
-            Session, Families, [.. ListSync.Handlers(ListRepository), .. BillSync.Handlers(BillRepository, ListRepository)],
-            new SqliteSyncStore(db), Settings, new NtfyRelayFactory(http, "HomeTracker"), Events);
+            Session, Families,
+            [
+                .. ListSync.Handlers(ListRepository), .. BillSync.Handlers(BillRepository, ListRepository),
+                .. ItemSync.Handlers(ItemRepository, ItemPhotos), .. MedicineSync.Handlers(MedicineRepository),
+            ],
+            new SqliteSyncStore(db), Settings, new NtfyRelayFactory(http, "HomeTracker"), Events,
+            files: [ItemPhotos], incomingFolder: vault.IncomingFolder);
         Sync.DeleteGroupRecords = (groupId, _) =>
         {
             photos.DeleteFamily(groupId);
@@ -62,6 +79,18 @@ public sealed class AppServices : IDisposable
     public SqliteListRepository ListRepository { get; }
 
     public SqliteBillRepository BillRepository { get; }
+
+    public SqliteItemRepository ItemRepository { get; }
+
+    public SqliteMedicineRepository MedicineRepository { get; }
+
+    public ShelfLifeCatalog Catalog { get; }
+
+    public ItemService Items { get; }
+
+    public ItemPhotos ItemPhotos { get; }
+
+    public MedicineService Medicines { get; }
 
     public DeviceIdentityStore Identity { get; }
 

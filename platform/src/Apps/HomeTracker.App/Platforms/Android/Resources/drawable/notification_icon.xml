@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status bar icon: the app's expiry tag with a house cut out. Must be white on transparent. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <group android:rotation="-24" android:pivotX="12" android:pivotY="12">
+        <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
+            android:pathData="M2.5,12 L6,7 H20.5 a1,1 0 0 1 1,1 V16 a1,1 0 0 1 -1,1 H6 Z M5.4,12 a1.2,1.2 0 1,0 2.4,0 a1.2,1.2 0 1,0 -2.4,0 Z M14,8.6 L10.4,11.6 H11.4 V15.2 H16.6 V11.6 H17.6 Z" />
+    </group>
+</vector>

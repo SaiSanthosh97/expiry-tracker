@@ -19,7 +19,7 @@
         <ShellContent Title="Expenses" Route="expenselists" ContentTemplate="{DataTemplate views:ExpenseListsPage}">
             <ShellContent.Icon><FontImageSource Glyph="💳" Size="22" /></ShellContent.Icon>
         </ShellContent>
-        <ShellContent Title="Use It Before" Route="useitbefore" ContentTemplate="{DataTemplate views:UseItBeforeTabPage}">
+        <ShellContent Title="Use It Before" Route="useitbefore" ContentTemplate="{DataTemplate views:UseItBeforePage}">
             <ShellContent.Icon><FontImageSource Glyph="📦" Size="22" /></ShellContent.Icon>
         </ShellContent>
         <ShellContent Title="Travel" Route="travel" ContentTemplate="{DataTemplate views:TravelTabPage}">

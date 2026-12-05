@@ -20,7 +20,14 @@
 	<!-- In-app updates from GitHub Releases ("Install unknown apps" is asked once). -->
 	<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
-	<!-- Bill photos and invite QR codes, read on the phone. Asked only when used. -->
+	<!-- Use It Before: the daily expiry reminder (shown full screen over the lock screen if the person allows it),
+	     restored after a restart, and a one-time ask to be left out of battery saving so it isn't blocked. -->
+	<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+	<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+	<uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+	<uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
+	<!-- Bill photos, pack photos (barcode, name, dates) and invite QR codes, read on the phone. Asked only when used. -->
 	<uses-permission android:name="android.permission.CAMERA" />
 	<uses-feature android:name="android.hardware.camera" android:required="false" />
 

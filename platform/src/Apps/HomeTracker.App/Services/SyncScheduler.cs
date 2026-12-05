@@ -69,7 +69,8 @@ public sealed class SyncScheduler(VaultHost host, AppSettings settings)
         _ = Task.Run(() => WatchLoopAsync(groupId, cts.Token));
     }
 
-    public Task<SyncReport> SyncNowAsync() => RunAsync();
+    /// <summary>Pull to refresh: sync now, and ask for any missing photos straight away.</summary>
+    public Task<SyncReport> SyncNowAsync() => RunAsync(askForFilesNow: true);
 
     /// <summary>The background job (also runs with no screen, after the data opens itself).</summary>
     public async Task BackgroundAsync(CancellationToken cancellationToken)
@@ -173,7 +174,7 @@ public sealed class SyncScheduler(VaultHost host, AppSettings settings)
         }
     }
 
-    private async Task<SyncReport> RunAsync(string? groupId = null)
+    private async Task<SyncReport> RunAsync(string? groupId = null, bool askForFilesNow = false)
     {
         if (!host.IsOpen || Connectivity.Current.NetworkAccess != NetworkAccess.Internet)
         {
@@ -183,7 +184,7 @@ public sealed class SyncScheduler(VaultHost host, AppSettings settings)
         await _gate.WaitAsync();
         try
         {
-            var report = groupId is null ? await host.Services.Sync.SyncAllAsync() : await host.Services.Sync.SyncFamilyAsync(groupId);
+            var report = groupId is null ? await host.Services.Sync.SyncAllAsync(askForFilesNow) : await host.Services.Sync.SyncFamilyAsync(groupId);
             Android.Util.Log.Info("HomeTracker", $"Synced: received {report.Received}, sent {report.Sent}, errors {report.Errors.Count}");
             MainThread.BeginInvokeOnMainThread(() => Synced?.Invoke(report));
             return report;

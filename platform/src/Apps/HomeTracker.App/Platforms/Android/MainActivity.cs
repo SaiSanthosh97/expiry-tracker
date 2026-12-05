@@ -22,13 +22,55 @@ public class MainActivity : MauiAppCompatActivity
     protected override void OnCreate(Bundle? savedInstanceState)
     {
         base.OnCreate(savedInstanceState);
+        OpenFromWidgetOrReminder(Intent);
         _ = HandleAsync(Intent);
     }
 
     protected override void OnNewIntent(Intent? intent)
     {
         base.OnNewIntent(intent);
+        OpenFromWidgetOrReminder(intent);
         _ = HandleAsync(intent);
+    }
+
+    /// <summary>Use It Before: a tap on the widget (an item, or Add) or on the daily reminder.</summary>
+    private void OpenFromWidgetOrReminder(Intent? intent)
+    {
+        if (HomeTracker.Platform.Device.HomeWidget.HomeWidget.TakeOpenRequest(intent) is { } request)
+        {
+            if (request.IsAdd)
+            {
+                ItemNavigation.RequestAdd();
+            }
+            else
+            {
+                ItemNavigation.RequestItem(request.RowId!);
+            }
+        }
+
+        if (intent?.GetBooleanExtra(HomeTracker.Platform.Device.Reminders.DailyReminders.ExtraOpen, false) == true)
+        {
+            if (intent.GetBooleanExtra(HomeTracker.Platform.Device.Reminders.DailyReminders.ExtraFullScreen, false) && OperatingSystem.IsAndroidVersionAtLeast(27))
+            {
+                // Like an alarm clock: shown over the lock screen, only while the reminder screen is open.
+                SetShowWhenLocked(true);
+                SetTurnScreenOn(true);
+                ItemNavigation.ReleaseLockScreen = () =>
+                {
+                    if (OperatingSystem.IsAndroidVersionAtLeast(27))
+                    {
+                        SetShowWhenLocked(false);
+                        SetTurnScreenOn(false);
+                    }
+
+                    ItemNavigation.ReleaseLockScreen = null;
+                };
+            }
+
+            intent.RemoveExtra(HomeTracker.Platform.Device.Reminders.DailyReminders.ExtraOpen);
+            intent.RemoveExtra(HomeTracker.Platform.Device.Reminders.DailyReminders.ExtraFullScreen);
+            ItemNavigation.RequestAttention();
+        }
     }
 
     private static async Task HandleAsync(Intent? intent)

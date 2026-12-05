@@ -1,0 +1,343 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AppName" xml:space="preserve"><value>Use It Before</value></data>
+  <data name="Common_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Common_OK" xml:space="preserve"><value>OK</value></data>
+  <data name="Common_Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Home_AddItem" xml:space="preserve"><value>+  Add item</value></data>
+  <data name="Home_Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Home_Empty" xml:space="preserve"><value>Nothing here yet.</value></data>
+  <data name="Home_EmptyHint" xml:space="preserve"><value>Tap “+ Add item” to add sweets, medicines or anything with an expiry date.</value></data>
+  <data name="Filter_All" xml:space="preserve"><value>All</value></data>
+  <data name="Filter_Food" xml:space="preserve"><value>Food</value></data>
+  <data name="Filter_Medicines" xml:space="preserve"><value>Medicines</value></data>
+  <data name="Filter_Other" xml:space="preserve"><value>Other</value></data>
+  <data name="Section_Expired" xml:space="preserve"><value>Expired – throw away</value></data>
+  <data name="Section_UseSoon" xml:space="preserve"><value>Use soon</value></data>
+  <data name="Section_Fresh" xml:space="preserve"><value>Fine</value></data>
+  <data name="Section_NoDate" xml:space="preserve"><value>No date</value></data>
+  <data name="Undo_UsedUp" xml:space="preserve"><value>{0} marked as used up</value></data>
+  <data name="Undo_Thrown" xml:space="preserve"><value>{0} marked as thrown away</value></data>
+  <data name="Undo_Button" xml:space="preserve"><value>UNDO</value></data>
+  <data name="Status_ExpiredYesterday" xml:space="preserve"><value>Expired yesterday</value></data>
+  <data name="Status_ExpiredDaysAgo" xml:space="preserve"><value>Expired {0} days ago</value></data>
+  <data name="Status_LastDayToday" xml:space="preserve"><value>Last day today</value></data>
+  <data name="Status_UseByTomorrow" xml:space="preserve"><value>Use by tomorrow</value></data>
+  <data name="Status_UseWithinDays" xml:space="preserve"><value>Use within {0} days</value></data>
+  <data name="Status_DaysLeft" xml:space="preserve"><value>{0} days left</value></data>
+  <data name="Status_GoodTill" xml:space="preserve"><value>Good till {0}</value></data>
+  <data name="Status_NoDate" xml:space="preserve"><value>No date</value></data>
+  <data name="Status_Opened" xml:space="preserve"><value>Opened</value></data>
+  <data name="Category_sweets" xml:space="preserve"><value>Sweets</value></data>
+  <data name="Category_milk_sweets" xml:space="preserve"><value>Milk sweets</value></data>
+  <data name="Category_leftovers" xml:space="preserve"><value>Leftovers</value></data>
+  <data name="Category_bakery" xml:space="preserve"><value>Bakery</value></data>
+  <data name="Category_cut_fruit" xml:space="preserve"><value>Cut fruit</value></data>
+  <data name="Category_milk" xml:space="preserve"><value>Milk</value></data>
+  <data name="Category_sauces" xml:space="preserve"><value>Sauces &amp; ketchup</value></data>
+  <data name="Category_jam" xml:space="preserve"><value>Jam &amp; spreads</value></data>
+  <data name="Category_packaged_food" xml:space="preserve"><value>Packaged food</value></data>
+  <data name="Category_chocolates" xml:space="preserve"><value>Chocolates</value></data>
+  <data name="Category_tablets" xml:space="preserve"><value>Tablets &amp; capsules</value></data>
+  <data name="Category_syrups" xml:space="preserve"><value>Syrups</value></data>
+  <data name="Category_eye_ear_drops" xml:space="preserve"><value>Eye &amp; ear drops</value></data>
+  <data name="Category_ointments" xml:space="preserve"><value>Ointments &amp; creams</value></data>
+  <data name="Category_cosmetics" xml:space="preserve"><value>Cosmetics</value></data>
+  <data name="Category_other" xml:space="preserve"><value>Other</value></data>
+  <data name="Duration_OneDay" xml:space="preserve"><value>1 day</value></data>
+  <data name="Duration_Days" xml:space="preserve"><value>{0} days</value></data>
+  <data name="Duration_OneWeek" xml:space="preserve"><value>1 week</value></data>
+  <data name="Duration_Weeks" xml:space="preserve"><value>{0} weeks</value></data>
+  <data name="Duration_OneMonth" xml:space="preserve"><value>1 month</value></data>
+  <data name="Duration_Months" xml:space="preserve"><value>{0} months</value></data>
+  <data name="Add_Title" xml:space="preserve"><value>Add item</value></data>
+  <data name="Edit_Title" xml:space="preserve"><value>Edit item</value></data>
+  <data name="Add_NameLabel" xml:space="preserve"><value>What is it?</value></data>
+  <data name="Add_NamePlaceholder" xml:space="preserve"><value>e.g. Kaju katli, Paracetamol</value></data>
+  <data name="Add_TypeLabel" xml:space="preserve"><value>Type</value></data>
+  <data name="Add_DateLabel" xml:space="preserve"><value>Date</value></data>
+  <data name="Add_ModePack" xml:space="preserve"><value>Expiry date on the pack</value></data>
+  <data name="Add_ModeNoDate" xml:space="preserve"><value>No date on it</value></data>
+  <data name="Add_ModeMade" xml:space="preserve"><value>Made on + good for some months</value></data>
+  <data name="Add_DayPrinted" xml:space="preserve"><value>Day is printed too</value></data>
+  <data name="Add_Day" xml:space="preserve"><value>Day</value></data>
+  <data name="Add_Month" xml:space="preserve"><value>Month</value></data>
+  <data name="Add_Year" xml:space="preserve"><value>Year</value></data>
+  <data name="Add_GoodFor" xml:space="preserve"><value>Good for</value></data>
+  <data name="Add_DaysUnit" xml:space="preserve"><value>days</value></data>
+  <data name="Add_MonthsUnit" xml:space="preserve"><value>months</value></data>
+  <data name="Add_MadeOn" xml:space="preserve"><value>Made / packed on</value></data>
+  <data name="Add_Quantity" xml:space="preserve"><value>How many?</value></data>
+  <data name="Add_Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Add_InvalidNumber" xml:space="preserve"><value>Please enter a number of {0}.</value></data>
+  <data name="Add_LastDayPreview" xml:space="preserve"><value>Last day: {0}</value></data>
+  <data name="Add_PickDate" xml:space="preserve"><value>Please choose the month and year printed on the pack.</value></data>
+  <data name="Item_LastDay" xml:space="preserve"><value>Last day: {0}</value></data>
+  <data name="Item_Added" xml:space="preserve"><value>Added</value></data>
+  <data name="Item_PackExpiry" xml:space="preserve"><value>Pack expiry</value></data>
+  <data name="Item_MadeOn" xml:space="preserve"><value>Made on</value></data>
+  <data name="Item_Opened" xml:space="preserve"><value>Opened</value></data>
+  <data name="Item_Quantity" xml:space="preserve"><value>How many</value></data>
+  <data name="Item_OpenedToday" xml:space="preserve"><value>Opened today</value></data>
+  <data name="Item_UsedUp" xml:space="preserve"><value>Used up</value></data>
+  <data name="Item_Thrown" xml:space="preserve"><value>Thrown away</value></data>
+  <data name="Item_Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Item_Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Item_DeleteTitle" xml:space="preserve"><value>Delete {0}?</value></data>
+  <data name="Item_DeleteText" xml:space="preserve"><value>This removes it from the list. If you finished it, use “Used up” or “Thrown away” instead.</value></data>
+  <data name="Opened_AskTitle" xml:space="preserve"><value>Good for how long after opening?</value></data>
+  <data name="Opened_KeepPackDate" xml:space="preserve"><value>Not sure – keep the pack date</value></data>
+  <data name="Settings_Title" xml:space="preserve"><value>Settings</value></data>
+  <data name="Settings_Reminders" xml:space="preserve"><value>Reminders</value></data>
+  <data name="Settings_ReminderTime" xml:space="preserve"><value>Remind me at</value></data>
+  <data name="Settings_Notifications" xml:space="preserve"><value>Notifications allowed</value></data>
+  <data name="Settings_Battery" xml:space="preserve"><value>Battery saving turned off for this app</value></data>
+  <data name="Settings_Fix" xml:space="preserve"><value>Fix</value></data>
+  <data name="Settings_Done" xml:space="preserve"><value>✓ Done</value></data>
+  <data name="Settings_SamsungTip" xml:space="preserve"><value>Samsung phones: also open Settings → Battery → Background usage limits → Never sleeping apps, and add this app.</value></data>
+  <data name="Settings_OpenAppSettings" xml:space="preserve"><value>Open app settings</value></data>
+  <data name="Settings_TestReminder" xml:space="preserve"><value>Send a test reminder</value></data>
+  <data name="Test_Title" xml:space="preserve"><value>Test reminder</value></data>
+  <data name="Test_Text" xml:space="preserve"><value>Reminders are working on this phone.</value></data>
+  <data name="Settings_Backup" xml:space="preserve"><value>Backup and sharing</value></data>
+  <data name="Settings_Export" xml:space="preserve"><value>Share my list as a file</value></data>
+  <data name="Settings_Import" xml:space="preserve"><value>Import a list file</value></data>
+  <data name="Import_Done" xml:space="preserve"><value>Added or updated {0} items.</value></data>
+  <data name="Import_Failed" xml:space="preserve"><value>Could not import</value></data>
+  <data name="Settings_Updates" xml:space="preserve"><value>Updates</value></data>
+  <data name="Settings_Version" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="Settings_CheckUpdates" xml:space="preserve"><value>Check for updates</value></data>
+  <data name="Update_AvailableTitle" xml:space="preserve"><value>Update available</value></data>
+  <data name="Update_AvailableText" xml:space="preserve"><value>Version {0} is ready. Download it now?</value></data>
+  <data name="Update_InstallHint" xml:space="preserve"><value>Use It Before downloads it and opens Android&apos;s installer: tap Update. Your list is kept. On Samsung, turn off Auto Blocker first (Settings → Security and privacy) and turn it back on afterwards.</value></data>
+  <data name="Update_Download" xml:space="preserve"><value>Download</value></data>
+  <data name="Update_NotificationText" xml:space="preserve"><value>Version {0} of Use It Before is ready. Tap to update.</value></data>
+  <data name="Update_Later" xml:space="preserve"><value>Later</value></data>
+  <data name="Update_None" xml:space="preserve"><value>You have the latest version.</value></data>
+  <data name="Update_Failed" xml:space="preserve"><value>Could not check for updates. Check your internet connection.</value></data>
+  <data name="Settings_About" xml:space="preserve"><value>About</value></data>
+  <data name="About_Disclaimer" xml:space="preserve"><value>The app only reminds you about dates that you or the pack provide. It does not give medical or food-safety advice. Always follow the label and your doctor or pharmacist.</value></data>
+  <data name="About_Privacy" xml:space="preserve"><value>Your list stays on this phone. Photos are read on the phone. A small copy of each product photo is kept inside the app (not in your gallery) and deleted with the item. The list and photos are included in your phone&apos;s Google backup, which Google encrypts with your screen lock. When a photo shows a barcode, only the barcode number is sent to Open Food Facts to find the product name. If you share a home with family, its list and photos go through the free ntfy.sh relay, encrypted so only your family&apos;s phones can read it. The app contacts GitHub on Wi-Fi to check for updates.</value></data>
+  <data name="About_License" xml:space="preserve"><value>Free and open source (MIT License).</value></data>
+  <data name="Reminder_Channel" xml:space="preserve"><value>Expiry reminders</value></data>
+  <data name="Reminder_ChannelDescription" xml:space="preserve"><value>Tells you before things expire</value></data>
+  <data name="Reminder_SingleTitle" xml:space="preserve"><value>{0} – {1}</value></data>
+  <data name="Reminder_ManyTitle" xml:space="preserve"><value>{0} items need attention</value></data>
+  <data name="Reminder_TapToOpen" xml:space="preserve"><value>Tap to open</value></data>
+  <data name="Reminder_UsedUp" xml:space="preserve"><value>Used up</value></data>
+  <data name="Reminder_Thrown" xml:space="preserve"><value>Thrown</value></data>
+  <data name="Reminder_Tomorrow" xml:space="preserve"><value>Remind tomorrow</value></data>
+  <data name="Welcome_Title" xml:space="preserve"><value>Use It Before</value></data>
+  <data name="Welcome_Continue" xml:space="preserve"><value>Continue</value></data>
+  <data name="Notifications_Denied" xml:space="preserve"><value>Without notifications the app can&apos;t remind you. You can allow them later in Settings.</value></data>
+  <data name="Scan_Section" xml:space="preserve"><value>Take a photo of the product: the app reads its name and date. If the date is on another side, use “Date”.</value></data>
+  <data name="Scan_Date" xml:space="preserve"><value>📷  Date</value></data>
+  <data name="Scan_DateTitle" xml:space="preserve"><value>Photo of the date on the pack</value></data>
+  <data name="Scan_TakePhoto" xml:space="preserve"><value>Take a photo</value></data>
+  <data name="Scan_ChoosePhoto" xml:space="preserve"><value>Choose a photo</value></data>
+  <data name="Scan_Reading" xml:space="preserve"><value>Reading the photo…</value></data>
+  <data name="Scan_FromOpenFoodFacts" xml:space="preserve"><value>Product details from Open Food Facts</value></data>
+  <data name="Scan_Remembered" xml:space="preserve"><value>Remembered from an earlier scan</value></data>
+  <data name="Scan_DateConfirm" xml:space="preserve"><value>The pack says the last day is {0}. Is that right?</value></data>
+  <data name="Scan_Yes" xml:space="preserve"><value>Yes</value></data>
+  <data name="Scan_No" xml:space="preserve"><value>No, I&apos;ll set it</value></data>
+  <data name="Scan_NoDate" xml:space="preserve"><value>Couldn&apos;t read a date. Try again with the date filling the photo in good light, or set it below.</value></data>
+  <data name="Scan_CameraUnavailable" xml:space="preserve"><value>The camera can&apos;t be opened. Choose a photo instead.</value></data>
+  <data name="Scan_Photo" xml:space="preserve"><value>📷  Photo</value></data>
+  <data name="Scan_PhotoTitle" xml:space="preserve"><value>Photo of the product</value></data>
+  <data name="Scan_NameFromLabel" xml:space="preserve"><value>Name read from the pack – please check it</value></data>
+  <data name="Scan_NothingRead" xml:space="preserve"><value>Photo saved. Couldn&apos;t read the name or date – please type them below.</value></data>
+  <data name="Scan_RemovePhoto" xml:space="preserve"><value>Remove photo</value></data>
+  <data name="Widget_Used" xml:space="preserve"><value>Used</value></data>
+  <data name="Widget_Add" xml:space="preserve"><value>+ Add</value></data>
+  <data name="Widget_AllGood" xml:space="preserve"><value>All good ✓</value></data>
+  <data name="Widget_OneNeedsAttention" xml:space="preserve"><value>1 needs attention</value></data>
+  <data name="Widget_ManyNeedAttention" xml:space="preserve"><value>{0} need attention</value></data>
+  <data name="Widget_Empty" xml:space="preserve"><value>Nothing to remind you about. Tap + Add to add an item.</value></data>
+  <data name="Widget_UsedToast" xml:space="preserve"><value>{0}: marked as used up. To undo, open the app within 5 minutes.</value></data>
+  <data name="Update_Title" xml:space="preserve"><value>Updating Use It Before</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>Downloading version {0}…</value></data>
+  <data name="Update_Progress" xml:space="preserve"><value>{0}% done</value></data>
+  <data name="Update_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Update_AllowText" xml:space="preserve"><value>Android needs your permission to install updates from Use It Before. On the next screen, turn on “Allow from this source”, then come back here.</value></data>
+  <data name="Update_AllowButton" xml:space="preserve"><value>Open the setting</value></data>
+  <data name="Update_InstallButton" xml:space="preserve"><value>Install now</value></data>
+  <data name="Update_Ready" xml:space="preserve"><value>Downloaded. Tap “Install now”, then Update on Android&apos;s screen.</value></data>
+  <data name="Update_Damaged" xml:space="preserve"><value>The download was damaged, so it was not installed. Please try again.</value></data>
+  <data name="Update_DownloadFailed" xml:space="preserve"><value>The download stopped. Check your internet connection and try again.</value></data>
+  <data name="Home_Family" xml:space="preserve"><value>Homes</value></data>
+  <data name="Home_DefaultName" xml:space="preserve"><value>My home</value></data>
+  <data name="Settings_Family" xml:space="preserve"><value>🏠  Homes and family</value></data>
+  <data name="Ago_JustNow" xml:space="preserve"><value>just now</value></data>
+  <data name="Ago_Minutes" xml:space="preserve"><value>{0} min ago</value></data>
+  <data name="Ago_OneHour" xml:space="preserve"><value>1 hour ago</value></data>
+  <data name="Ago_Hours" xml:space="preserve"><value>{0} hours ago</value></data>
+  <data name="Ago_OneDay" xml:space="preserve"><value>yesterday</value></data>
+  <data name="Ago_Days" xml:space="preserve"><value>{0} days ago</value></data>
+  <data name="Family_NotShared" xml:space="preserve"><value>Only on this phone</value></data>
+  <data name="Family_LastSync" xml:space="preserve"><value>Shared with family · updated {0}</value></data>
+  <data name="Family_NotSyncedYet" xml:space="preserve"><value>Shared with family · not updated yet</value></data>
+  <data name="Family_ThisPhone" xml:space="preserve"><value>This phone</value></data>
+  <data name="Family_LastSeen" xml:space="preserve"><value>Last heard from {0}</value></data>
+  <data name="Family_ShareIntro" xml:space="preserve"><value>Share this list with family phones. Everyone sees the same items, and changes reach each phone within about 15 minutes – also when you are away from home. Everything is encrypted on the phone before it is sent.</value></data>
+  <data name="Family_ShareButton" xml:space="preserve"><value>Share with family</value></data>
+  <data name="Family_SharedTitle" xml:space="preserve"><value>Ready to share</value></data>
+  <data name="Family_SharedText" xml:space="preserve"><value>Now invite people: let them scan the QR code with Use It Before, or tap “Send invite” to send it on WhatsApp.</value></data>
+  <data name="Family_InviteHeading" xml:space="preserve"><value>Invite family</value></data>
+  <data name="Family_InviteHelp" xml:space="preserve"><value>On the other phone: Use It Before → Homes → Join a home, then take a photo of this code. Or send the invite on WhatsApp and copy it there.</value></data>
+  <data name="Family_SendInvite" xml:space="preserve"><value>Send invite (WhatsApp…)</value></data>
+  <data name="Family_InviteMessage" xml:space="preserve"><value>Join our Use It Before list “{0}”.
+Copy this whole message, then open Use It Before → Homes → Join a home.
+
+{1}
+
+Only share this with family: anyone with it can see and change the list.</value></data>
+  <data name="Family_InviteWarning" xml:space="preserve"><value>Only share the invite with family: anyone who has it can see and change this list.</value></data>
+  <data name="Family_Phones" xml:space="preserve"><value>Phones in this home</value></data>
+  <data name="Family_SyncNow" xml:space="preserve"><value>Update now</value></data>
+  <data name="Family_RemindThisHome" xml:space="preserve"><value>Remind me about this home&apos;s items</value></data>
+  <data name="Family_JoinHelp" xml:space="preserve"><value>Got an invite? Copy the WhatsApp message first, or have the QR code ready, then tap “Join a home”.</value></data>
+  <data name="Family_JoinTitle" xml:space="preserve"><value>Join a home</value></data>
+  <data name="Family_JoinByQr" xml:space="preserve"><value>Photo of the QR code</value></data>
+  <data name="Family_JoinByPaste" xml:space="preserve"><value>Paste the invite</value></data>
+  <data name="Family_PasteHint" xml:space="preserve"><value>Paste the invite message here.</value></data>
+  <data name="Family_NoQr" xml:space="preserve"><value>No invite QR code found in the photo. Try again with the code filling most of the photo.</value></data>
+  <data name="Family_BadInvite" xml:space="preserve"><value>That is not a Use It Before invite. Copy the whole message and try again.</value></data>
+  <data name="Family_JoinConfirm" xml:space="preserve"><value>Join “{0}”? Its list will appear on this phone and your changes will be shared with that family.</value></data>
+  <data name="Family_JoinButton" xml:space="preserve"><value>Join</value></data>
+  <data name="Family_JoinedTitle" xml:space="preserve"><value>Joined</value></data>
+  <data name="Family_JoinedText" xml:space="preserve"><value>You are now in “{0}”. The family&apos;s list arrives within about 15 minutes, once their phones are online.</value></data>
+  <data name="Family_Rename" xml:space="preserve"><value>Rename</value></data>
+  <data name="Family_HomeNameHint" xml:space="preserve"><value>Name of this home, e.g. Amma&apos;s house</value></data>
+  <data name="Family_Change" xml:space="preserve"><value>Change</value></data>
+  <data name="Family_LeaveTitle" xml:space="preserve"><value>Leave “{0}”?</value></data>
+  <data name="Family_LeaveText" xml:space="preserve"><value>This home and its list are removed from this phone. Other family phones keep the list.</value></data>
+  <data name="Family_LeaveButton" xml:space="preserve"><value>Remove this home from this phone</value></data>
+  <data name="Family_Privacy" xml:space="preserve"><value>Shared lists go through ntfy.sh, a free public relay, encrypted on this phone with a key only your family has. The relay cannot read them and keeps them for at most 12 hours. Photos are shared the same way and kept there for at most 3 hours.</value></data>
+  <data name="Family_SilentTitle" xml:space="preserve"><value>{0} hasn&apos;t checked in</value></data>
+  <data name="Family_SilentText" xml:space="preserve"><value>{0} has not been in touch for a day ({1}). Its reminders may be blocked by battery saving, or the phone may be off.</value></data>
+  <data name="Move_Button" xml:space="preserve"><value>Moving to a new phone?</value></data>
+  <data name="Move_Title" xml:space="preserve"><value>Moving to a new phone</value></data>
+  <data name="Home_Refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="Home_AllHomes" xml:space="preserve"><value>All homes</value></data>
+  <data name="Item_By" xml:space="preserve"><value>by {0}</value></data>
+  <data name="Add_WhichHome" xml:space="preserve"><value>Which home?</value></data>
+  <data name="Homes_Title" xml:space="preserve"><value>Homes</value></data>
+  <data name="Homes_Intro" xml:space="preserve"><value>Each home has its own list. Your phone can be in several homes – yours and your parents&apos;, for example – and each home can have several people.</value></data>
+  <data name="Homes_New" xml:space="preserve"><value>+ New home</value></data>
+  <data name="Homes_Join" xml:space="preserve"><value>Join a home</value></data>
+  <data name="Homes_SharedDetail" xml:space="preserve"><value>Shared · {0} phones · updated {1}</value></data>
+  <data name="Homes_YourName" xml:space="preserve"><value>Your name</value></data>
+  <data name="Homes_YourNameHint" xml:space="preserve"><value>Your name as others will see it, e.g. Ravi or Amma</value></data>
+  <data name="Homes_YourNameUse" xml:space="preserve"><value>Shown to your family as “added by …” and in the list of phones.</value></data>
+  <data name="Homes_DeleteText" xml:space="preserve"><value>This home and its list are deleted from this phone.</value></data>
+  <data name="Move_Text" xml:space="preserve"><value>Easiest: set up the new phone with the same Google account (or use Samsung Smart Switch). Use It Before then comes back with your homes, lists and photos – install the app from the same link and open it.
+
+Also works without backup: on the new phone, Homes → Join a home, and take a photo of a home&apos;s QR code on another phone (open the home here to see it). The list and photos arrive within a few minutes.</value></data>
+  <data name="Item_PhotoComing" xml:space="preserve"><value>📷 The photo is on its way from the phone that took it. Pull down on the Use It Before tab to ask for it now.</value></data>
+  <data name="Item_PhotoComingFrom" xml:space="preserve"><value>📷 The photo is on its way from {0}&apos;s phone. It arrives when that phone is online – pull down on the Use It Before tab to ask for it now.</value></data>
+  <data name="Tab_Expiry" xml:space="preserve"><value>Expiry</value></data>
+  <data name="Tab_Medicines" xml:space="preserve"><value>Medicines</value></data>
+  <data name="Meds_Title" xml:space="preserve"><value>Medicines</value></data>
+  <data name="Meds_Today" xml:space="preserve"><value>Today</value></data>
+  <data name="Meds_Summary" xml:space="preserve"><value>{0} of {1} taken</value></data>
+  <data name="Meds_WhenNeeded" xml:space="preserve"><value>Only when needed</value></data>
+  <data name="Meds_All" xml:space="preserve"><value>All medicines</value></data>
+  <data name="Meds_Add" xml:space="preserve"><value>+  Add medicine</value></data>
+  <data name="Meds_Empty" xml:space="preserve"><value>No medicines yet.</value></data>
+  <data name="Meds_EmptyHint" xml:space="preserve"><value>Add a medicine to get reminders at the right time. If a dose is missed, the family is told.</value></data>
+  <data name="Meds_TakeNow" xml:space="preserve"><value>Take now</value></data>
+  <data name="Meds_TakeNowConfirm" xml:space="preserve"><value>Record {0} taken now?</value></data>
+  <data name="Meds_MarkTitle" xml:space="preserve"><value>{0} · {1} at {2}</value></data>
+  <data name="Meds_OnTimeWarning" xml:space="preserve"><value>To ring on the minute, allow “Alarms &amp; reminders” for Use It Before. Without it, reminders can be a few minutes late.</value></data>
+  <data name="Med_AddTitle" xml:space="preserve"><value>Add medicine</value></data>
+  <data name="Med_EditTitle" xml:space="preserve"><value>Medicine</value></data>
+  <data name="Med_Who" xml:space="preserve"><value>Who takes it?</value></data>
+  <data name="Med_WhoHint" xml:space="preserve"><value>e.g. Appa, Amma</value></data>
+  <data name="Med_Name" xml:space="preserve"><value>Medicine</value></data>
+  <data name="Med_NameHint" xml:space="preserve"><value>Name and strength, e.g. Amlodipine 5 mg</value></data>
+  <data name="Med_HowOften" xml:space="preserve"><value>How often?</value></data>
+  <data name="Med_EveryDay" xml:space="preserve"><value>Every day</value></data>
+  <data name="Med_EveryOtherDay" xml:space="preserve"><value>Every other day</value></data>
+  <data name="Med_SomeDays" xml:space="preserve"><value>Some days of the week</value></data>
+  <data name="Med_WhenNeeded" xml:space="preserve"><value>Only when needed</value></data>
+  <data name="Med_Times" xml:space="preserve"><value>At what time?</value></data>
+  <data name="Med_AddTime" xml:space="preserve"><value>+ Add a time</value></data>
+  <data name="Med_HowMuch" xml:space="preserve"><value>How much each time?</value></data>
+  <data name="Med_Stock" xml:space="preserve"><value>How many at home? (optional)</value></data>
+  <data name="Med_StockHint" xml:space="preserve"><value>e.g. 30 – for a warning before it runs out</value></data>
+  <data name="Med_BoughtMore" xml:space="preserve"><value>Bought more</value></data>
+  <data name="Med_BoughtMoreHint" xml:space="preserve"><value>How many {0} did you buy?</value></data>
+  <data name="Med_WhichPhone" xml:space="preserve"><value>Which phone reminds?</value></data>
+  <data name="Med_WhichPhoneHint" xml:space="preserve"><value>Usually the phone of the person who takes it. Everyone else in the home sees if a dose is taken or missed.</value></data>
+  <data name="Med_ThisPhone" xml:space="preserve"><value>This phone ({0})</value></data>
+  <data name="Med_Notes" xml:space="preserve"><value>Notes (optional)</value></data>
+  <data name="Med_NotesHint" xml:space="preserve"><value>e.g. after food</value></data>
+  <data name="Med_Delete" xml:space="preserve"><value>Delete medicine</value></data>
+  <data name="Med_DeleteTitle" xml:space="preserve"><value>Delete {0}?</value></data>
+  <data name="Med_DeleteText" xml:space="preserve"><value>Reminders stop on every phone in this home.</value></data>
+  <data name="Med_NeedNames" xml:space="preserve"><value>Please fill in who takes it and the medicine name.</value></data>
+  <data name="Med_NeedDays" xml:space="preserve"><value>Please choose at least one day.</value></data>
+  <data name="Med_BadStock" xml:space="preserve"><value>Please type a number for how many are at home, or leave it empty.</value></data>
+  <data name="Schedule_Daily" xml:space="preserve"><value>Every day at {0}</value></data>
+  <data name="Schedule_AlternateDays" xml:space="preserve"><value>Every other day at {0}</value></data>
+  <data name="Schedule_EveryNDays" xml:space="preserve"><value>Every {0} days at {1}</value></data>
+  <data name="Schedule_Weekdays" xml:space="preserve"><value>{0} at {1}</value></data>
+  <data name="Schedule_AsNeeded" xml:space="preserve"><value>Only when needed</value></data>
+  <data name="Stock_Left" xml:space="preserve"><value>{0} {1} left</value></data>
+  <data name="Stock_Days" xml:space="preserve"><value>about {0} days</value></data>
+  <data name="Refill_Title" xml:space="preserve"><value>Buy more {0}</value></data>
+  <data name="Refill_FamilyTitle" xml:space="preserve"><value>{0}: buy more {1}</value></data>
+  <data name="Refill_Text" xml:space="preserve"><value>Only {0}. Buy more soon.</value></data>
+  <data name="DoseState_Taken" xml:space="preserve"><value>✓ Taken · by {0}</value></data>
+  <data name="DoseState_Skipped" xml:space="preserve"><value>Skipped</value></data>
+  <data name="DoseState_Missed" xml:space="preserve"><value>Missed</value></data>
+  <data name="DoseState_Later" xml:space="preserve"><value>Reminder again soon</value></data>
+  <data name="DoseState_Due" xml:space="preserve"><value>Take now</value></data>
+  <data name="DoseState_Upcoming" xml:space="preserve"><value>Later today</value></data>
+  <data name="Dose_Channel" xml:space="preserve"><value>Medicine doses</value></data>
+  <data name="Dose_ChannelDescription" xml:space="preserve"><value>Rings at the time of each dose, with Taken / Later / Skip</value></data>
+  <data name="Dose_Title" xml:space="preserve"><value>💊 {0}: {1}</value></data>
+  <data name="Dose_Text" xml:space="preserve"><value>Take {0} now (due {1}).</value></data>
+  <data name="Dose_Taken" xml:space="preserve"><value>Taken</value></data>
+  <data name="Dose_Later" xml:space="preserve"><value>Later</value></data>
+  <data name="Dose_Skip" xml:space="preserve"><value>Skip</value></data>
+  <data name="Dose_MissedTitle" xml:space="preserve"><value>Missed: {0} – {1}</value></data>
+  <data name="Dose_MissedText" xml:space="preserve"><value>The {0} dose was not marked as taken. Your family has been told.</value></data>
+  <data name="Family_MissedTitle" xml:space="preserve"><value>{0} missed a dose</value></data>
+  <data name="Family_MissedText" xml:space="preserve"><value>{0} at {1} was not taken ({2}).</value></data>
+  <data name="Settings_OnTime" xml:space="preserve"><value>Reminders on time (Alarms &amp; reminders)</value></data>
+  <data name="Unit_tablet" xml:space="preserve"><value>tablet</value></data>
+  <data name="Unit_tablet_Many" xml:space="preserve"><value>tablets</value></data>
+  <data name="Unit_capsule" xml:space="preserve"><value>capsule</value></data>
+  <data name="Unit_capsule_Many" xml:space="preserve"><value>capsules</value></data>
+  <data name="Unit_ml" xml:space="preserve"><value>ml</value></data>
+  <data name="Unit_ml_Many" xml:space="preserve"><value>ml</value></data>
+  <data name="Unit_drop" xml:space="preserve"><value>drop</value></data>
+  <data name="Unit_drop_Many" xml:space="preserve"><value>drops</value></data>
+  <data name="Unit_puff" xml:space="preserve"><value>puff</value></data>
+  <data name="Unit_puff_Many" xml:space="preserve"><value>puffs</value></data>
+  <data name="Unit_sachet" xml:space="preserve"><value>sachet</value></data>
+  <data name="Unit_sachet_Many" xml:space="preserve"><value>sachets</value></data>
+  <data name="Unit_injection" xml:space="preserve"><value>injection</value></data>
+  <data name="Unit_injection_Many" xml:space="preserve"><value>injections</value></data>
+  <data name="Meds_NotificationsOff" xml:space="preserve"><value>Notifications are off, so medicine reminders can&apos;t ring. Tap Fix and allow notifications.</value></data>
+  <data name="Reminder_SnoozeHour" xml:space="preserve"><value>In 1 hour</value></data>
+  <data name="Reminder_Again" xml:space="preserve"><value>Still waiting – {0}</value></data>
+  <data name="Reminders_Title" xml:space="preserve"><value>Reminder</value></data>
+  <data name="Reminders_Heading" xml:space="preserve"><value>Needs your attention</value></data>
+  <data name="Reminders_Sub" xml:space="preserve"><value>Use these soon, or mark what is finished.</value></data>
+  <data name="Reminders_AllDone" xml:space="preserve"><value>All done ✓</value></data>
+  <data name="Reminders_RemindAgain" xml:space="preserve"><value>Remind me again:</value></data>
+  <data name="Reminders_InHour" xml:space="preserve"><value>1 hour</value></data>
+  <data name="Reminders_Evening" xml:space="preserve"><value>Evening</value></data>
+  <data name="Reminders_Tomorrow" xml:space="preserve"><value>Tomorrow</value></data>
+  <data name="Reminders_Done" xml:space="preserve"><value>Done – I have seen it</value></data>
+  <data name="Settings_FullScreen" xml:space="preserve"><value>Show reminders full screen</value></data>
+  <data name="Settings_FullScreenPermission" xml:space="preserve"><value>Allow “full-screen notifications” so the reminder can show like an alarm clock.</value></data>
+  <data name="Settings_ReadAloud" xml:space="preserve"><value>Read reminders aloud</value></data>
+</root>

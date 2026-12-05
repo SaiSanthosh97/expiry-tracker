@@ -73,6 +73,7 @@ public partial class App : Application
         if (_host.IsOpen && !_lock.NeedsUnlock && !_lockShown)
         {
             _scheduler.SetForeground(true);
+            _ = ItemNavigation.GoAsync(); // a widget or reminder tap that arrived while the app was opening or locked
         }
     }
 }

@@ -80,6 +80,25 @@ public sealed partial class FamilySync : IVaultChangeHandler
 
     // ------------------------------------------------------------------ cycle
 
+    /// <summary>
+    /// Syncs every group; with <paramref name="askForMissingFilesNow"/> (the person pulled to refresh) files this phone
+    /// is missing are asked for straight away, instead of at most every <see cref="SyncOptions.FileRequestEvery"/>.
+    /// </summary>
+    public async Task<SyncReport> SyncAllAsync(bool askForMissingFilesNow, CancellationToken cancellationToken = default)
+    {
+        _askForFilesNow = askForMissingFilesNow;
+        try
+        {
+            return await SyncAllAsync(cancellationToken);
+        }
+        finally
+        {
+            _askForFilesNow = false;
+        }
+    }
+
+    private volatile bool _askForFilesNow;
+
     /// <summary>Syncs every group on this phone, then checks joins this phone requested.</summary>
     public async Task<SyncReport> SyncAllAsync(CancellationToken cancellationToken = default)
     {

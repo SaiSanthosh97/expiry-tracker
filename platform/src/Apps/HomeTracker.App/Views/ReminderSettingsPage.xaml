@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<views:VaultPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:views="clr-namespace:HomeTracker.App.Views"
+             xmlns:vm="clr-namespace:HomeTracker.App.ViewModels"
+             xmlns:s="clr-namespace:HomeTracker.App.Resources.Strings"
+             x:Class="HomeTracker.App.Views.ReminderSettingsPage"
+             x:DataType="vm:ReminderSettingsViewModel"
+             Title="{x:Static s:AppResources.Settings_Reminders}">
+    <!-- Use It Before's daily expiry reminder, and "Keep reminders working" (from Use It Before's Settings). -->
+    <ScrollView>
+        <VerticalStackLayout Padding="16,8,16,32" Spacing="12">
+            <Grid ColumnDefinitions="*,Auto">
+                <Label Text="{x:Static s:AppResources.Settings_ReminderTime}" VerticalOptions="Center" />
+                <TimePicker Grid.Column="1" Time="{Binding ReminderTime}" />
+            </Grid>
+
+            <Border Style="{StaticResource Card}" Padding="14">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <Label Text="{x:Static s:AppResources.Settings_Notifications}" VerticalOptions="Center" />
+                    <Label Grid.Column="1" Text="{x:Static s:AppResources.Settings_Done}" TextColor="{StaticResource Fresh}"
+                           FontFamily="OpenSansSemibold" VerticalOptions="Center" IsVisible="{Binding NotificationsOk}" />
+                    <Button Grid.Column="1" Text="{x:Static s:AppResources.Settings_Fix}" Command="{Binding AllowNotificationsCommand}">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding NotificationsOk}" Value="True">
+                                <Setter Property="IsVisible" Value="False" />
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Padding="14">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <Label Text="{x:Static s:AppResources.Settings_Battery}" VerticalOptions="Center" />
+                    <Label Grid.Column="1" Text="{x:Static s:AppResources.Settings_Done}" TextColor="{StaticResource Fresh}"
+                           FontFamily="OpenSansSemibold" VerticalOptions="Center" IsVisible="{Binding BatteryOk}" />
+                    <Button Grid.Column="1" Text="{x:Static s:AppResources.Settings_Fix}" Command="{Binding FixBatteryCommand}">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding BatteryOk}" Value="True">
+                                <Setter Property="IsVisible" Value="False" />
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <Grid ColumnDefinitions="*,Auto">
+                <Label Text="{x:Static s:AppResources.Settings_FullScreen}" VerticalOptions="Center" />
+                <Switch Grid.Column="1" IsToggled="{Binding FullScreen}" OnColor="{StaticResource Primary}" />
+            </Grid>
+            <Border Style="{StaticResource Card}" Padding="14" IsVisible="{Binding FullScreenNeedsPermission}">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <Label Text="{x:Static s:AppResources.Settings_FullScreenPermission}" VerticalOptions="Center" />
+                    <Button Grid.Column="1" Text="{x:Static s:AppResources.Settings_Fix}" Command="{Binding FixFullScreenCommand}" VerticalOptions="Center" />
+                </Grid>
+            </Border>
+            <Grid ColumnDefinitions="*,Auto">
+                <Label Text="{x:Static s:AppResources.Settings_ReadAloud}" VerticalOptions="Center" />
+                <Switch Grid.Column="1" IsToggled="{Binding ReadAloud}" OnColor="{StaticResource Primary}" />
+            </Grid>
+
+            <Label Text="{x:Static s:AppResources.Settings_SamsungTip}" Style="{StaticResource Subtle}" />
+            <Button Text="{x:Static s:AppResources.Settings_OpenAppSettings}" Command="{Binding OpenAppSettingsCommand}" Style="{StaticResource OutlineButton}" />
+            <Button Text="{x:Static s:AppResources.Settings_TestReminder}" Command="{Binding SendTestReminderCommand}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</views:VaultPage>

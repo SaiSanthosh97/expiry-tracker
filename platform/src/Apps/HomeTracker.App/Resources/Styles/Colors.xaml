@@ -7,6 +7,9 @@
     <!-- Status colours (same values as Use It Before / Travel Vault). Always paired with text. -->
     <Color x:Key="Danger">#B3261E</Color>
     <Color x:Key="Expired">#B3261E</Color>
+    <Color x:Key="UseSoon">#9A4D00</Color>
+    <Color x:Key="Fresh">#1E7B34</Color>
+    <Color x:Key="NoDate">#5F6368</Color>
     <Color x:Key="Warning">#9A4D00</Color>
     <Color x:Key="Ok">#1E7B34</Color>
     <Color x:Key="Info">#0B57D0</Color>
