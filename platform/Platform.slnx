@@ -17,6 +17,16 @@
     <Project Path="src/Components/Core.Receipts/Core.Receipts.csproj" />
     <Project Path="src/Components/Storage.Lists/Storage.Lists.csproj" />
   </Folder>
+  <Folder Name="/Sections/UseItBefore/">
+    <Project Path="src/Components/Core.DateExtraction/Core.DateExtraction.csproj" />
+    <Project Path="src/Components/Core.ExpiryEngine/Core.ExpiryEngine.csproj" />
+    <Project Path="src/Components/Core.Items/Core.Items.csproj" />
+    <Project Path="src/Components/Core.LabelCapture/Core.LabelCapture.csproj" />
+    <Project Path="src/Components/Core.Medicines/Core.Medicines.csproj" />
+    <Project Path="src/Components/Core.ProductCatalog/Core.ProductCatalog.csproj" />
+    <Project Path="src/Components/Core.ShelfLife/Core.ShelfLife.csproj" />
+    <Project Path="src/Components/Storage.UseItBefore/Storage.UseItBefore.csproj" />
+  </Folder>
   <Folder Name="/Components/Android/">
     <Project Path="src/Components/Device.BackgroundWork/Device.BackgroundWork.csproj" />
     <Project Path="src/Components/Device.Files/Device.Files.csproj" />
@@ -44,5 +54,15 @@
     <Project Path="tests/Core.Receipts.Tests/Core.Receipts.Tests.csproj" />
     <Project Path="tests/Lists.Sync.Tests/Lists.Sync.Tests.csproj" />
     <Project Path="tests/Storage.Lists.Tests/Storage.Lists.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tests/UseItBefore/">
+    <Project Path="tests/Core.DateExtraction.Tests/Core.DateExtraction.Tests.csproj" />
+    <Project Path="tests/Core.ExpiryEngine.Tests/Core.ExpiryEngine.Tests.csproj" />
+    <Project Path="tests/Core.Items.Tests/Core.Items.Tests.csproj" />
+    <Project Path="tests/Core.LabelCapture.Tests/Core.LabelCapture.Tests.csproj" />
+    <Project Path="tests/Core.Medicines.Tests/Core.Medicines.Tests.csproj" />
+    <Project Path="tests/Core.ProductCatalog.Tests/Core.ProductCatalog.Tests.csproj" />
+    <Project Path="tests/Core.ShelfLife.Tests/Core.ShelfLife.Tests.csproj" />
+    <Project Path="tests/UseItBefore.Sync.Tests/UseItBefore.Sync.Tests.csproj" />
   </Folder>
 </Solution>

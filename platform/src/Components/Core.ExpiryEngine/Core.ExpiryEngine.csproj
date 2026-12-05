@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Use It Before: works out an item's last usable day and whether it is fresh, use soon or expired. -->
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Core.ShelfLife/Core.ShelfLife.csproj" />
+  </ItemGroup>
+
+</Project>

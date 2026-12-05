@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Use It Before's medicines: dose schedules, dose records, stock, and their use cases and sync handlers. -->
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Core.Vault/Core.Vault.csproj" />
+  </ItemGroup>
+
+</Project>

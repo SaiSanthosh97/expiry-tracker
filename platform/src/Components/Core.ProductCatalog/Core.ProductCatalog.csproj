@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Use It Before: product names and categories from Open Food Facts, by barcode. -->
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Core.ShelfLife/Core.ShelfLife.csproj" />
+  </ItemGroup>
+
+</Project>

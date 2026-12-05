@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Use It Before's food (and medicine packs): items that expire, their use cases and sync handlers. -->
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Core.ShelfLife/Core.ShelfLife.csproj" />
+    <ProjectReference Include="../Core.ExpiryEngine/Core.ExpiryEngine.csproj" />
+    <ProjectReference Include="../Core.Vault/Core.Vault.csproj" />
+  </ItemGroup>
+
+</Project>

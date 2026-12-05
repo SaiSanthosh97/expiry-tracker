@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The Use It Before section over real sync: complete phones through an in-memory relay that forgets like ntfy.sh. -->
+  <ItemGroup>
+    <ProjectReference Include="../../src/Components/Core.Sync/Core.Sync.csproj" />
+    <ProjectReference Include="../../src/Components/Storage.UseItBefore/Storage.UseItBefore.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="../Lists.Sync.Tests/InMemoryRelay.cs" Link="InMemoryRelay.cs" />
+  </ItemGroup>
+
+</Project>

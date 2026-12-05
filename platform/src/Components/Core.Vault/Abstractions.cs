@@ -35,6 +35,11 @@ public static class RecordTypes
     public const string Item = "itm";
     public const string Bill = "bil";
     public const string BillLine = "bln";
+
+    // Use It Before section.
+    public const string TrackedItem = "uib";
+    public const string Medicine = "med";
+    public const string Dose = "dos";
 }
 
 /// <summary>
