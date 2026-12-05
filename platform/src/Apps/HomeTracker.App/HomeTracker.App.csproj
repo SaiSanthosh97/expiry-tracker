@@ -35,6 +35,8 @@
 		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#15803D" BaseSize="128,128" />
 		<MauiFont Include="Resources\Fonts\*" />
 		<!-- Use It Before's screen text (its screens came over with their wording). -->
+		<!-- Travel Vault's screen text. -->
+		<EmbeddedResource Update="Resources\Strings\TravelResources.resx" StronglyTypedLanguage="CSharp" StronglyTypedClassName="TravelResources" StronglyTypedNamespace="HomeTracker.App.Resources.Strings" StronglyTypedFileName="$(IntermediateOutputPath)TravelResources.Designer.cs" />
 		<EmbeddedResource Update="Resources\Strings\AppResources.resx" StronglyTypedLanguage="CSharp" StronglyTypedClassName="AppResources" StronglyTypedNamespace="HomeTracker.App.Resources.Strings" StronglyTypedFileName="$(IntermediateOutputPath)AppResources.Designer.cs" />
 	</ItemGroup>
 
@@ -60,6 +62,7 @@
 		<ProjectReference Include="..\..\Components\Core.LabelCapture\Core.LabelCapture.csproj" />
 		<ProjectReference Include="..\..\Components\Core.ProductCatalog\Core.ProductCatalog.csproj" />
 		<ProjectReference Include="..\..\Components\Device.HomeWidget\Device.HomeWidget.csproj" />
+		<ProjectReference Include="..\..\Components\Storage.Travel\Storage.Travel.csproj" />
 	</ItemGroup>
 
 </Project>

@@ -4,6 +4,7 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:views="clr-namespace:HomeTracker.App.Views"
+    xmlns:travel="clr-namespace:HomeTracker.App.Travel"
     Title="Preview"
     FlyoutBehavior="Disabled">
 
@@ -22,7 +23,7 @@
         <ShellContent Title="Use It Before" Route="useitbefore" ContentTemplate="{DataTemplate views:UseItBeforePage}">
             <ShellContent.Icon><FontImageSource Glyph="📦" Size="22" /></ShellContent.Icon>
         </ShellContent>
-        <ShellContent Title="Travel" Route="travel" ContentTemplate="{DataTemplate views:TravelTabPage}">
+        <ShellContent Title="Travel" Route="travel" ContentTemplate="{DataTemplate travel:TravelPage}">
             <ShellContent.Icon><FontImageSource Glyph="🎫" Size="22" /></ShellContent.Icon>
         </ShellContent>
         <ShellContent Title="More" Route="more" ContentTemplate="{DataTemplate views:MorePage}">

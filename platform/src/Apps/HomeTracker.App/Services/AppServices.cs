@@ -1,7 +1,9 @@
 using HomeTracker.Platform.Core.Bills;
 using HomeTracker.Platform.Core.Items;
 using HomeTracker.Platform.Core.Medicines;
+using HomeTracker.Platform.Core.Parsing;
 using HomeTracker.Platform.Core.ShelfLife;
+using HomeTracker.Platform.Core.Travel;
 using HomeTracker.Platform.Core.Lists;
 using HomeTracker.Platform.Core.Relay;
 using HomeTracker.Platform.Core.Security;
@@ -10,6 +12,7 @@ using HomeTracker.Platform.Core.Vault;
 using HomeTracker.Platform.Device.Vision;
 using HomeTracker.Platform.Storage.Lists;
 using HomeTracker.Platform.Storage.Sqlite;
+using HomeTracker.Platform.Storage.Travel;
 using HomeTracker.Platform.Storage.UseItBefore;
 
 namespace HomeTracker.App.Services;
@@ -45,23 +48,40 @@ public sealed class AppServices : IDisposable
         Items = new ItemService(Session, ItemRepository, new ItemEvaluator(Catalog), Events);
         ItemPhotos = new ItemPhotos(Session, ItemRepository, photos, new SqliteFileKeyStore(db));
         Medicines = new MedicineService(Session, MedicineRepository, Events);
+
         TextRecognizer = new MlKitTextRecognizer();
         BarcodeScanner = new MlKitBarcodeScanner();
         PdfRasterizer = new AndroidPdfRasterizer();
+
+        // Travel: documents (tickets, passports, visas) with their files, travellers, trips, search.
+        var fileKeys = FileKeys = new SqliteFileKeyStore(db);
+        Documents = new SqliteDocumentRepository(db);
+        TravelerRepository = new SqliteTravelerRepository(db);
+        Trips = new SqliteTripRepository(db);
+        TravelFiles = new TravelFiles(Session, Documents, photos, fileKeys);
+        Search = new SearchService(new SqliteSearchIndex(db), Documents, TravelerRepository);
+        Events.Add(Search);
+        var requester = new LateFileRequester();
+        Travelers = new TravelerService(Session, TravelerRepository, Events);
+        DocumentService = new DocumentService(Session, Documents, photos, fileKeys, requester, Events);
+        Import = new ImportService(Session, new ContentExtractor(TextRecognizer, BarcodeScanner, PdfRasterizer), Documents, TravelerRepository, photos, fileKeys, Travelers, Events);
+        TripService = new TripService(Session, Trips, Documents, Settings, Events);
 
         Sync = new FamilySync(
             Session, Families,
             [
                 .. ListSync.Handlers(ListRepository), .. BillSync.Handlers(BillRepository, ListRepository),
                 .. ItemSync.Handlers(ItemRepository, ItemPhotos), .. MedicineSync.Handlers(MedicineRepository),
+                .. TravelSync.Handlers(Session, Documents, TravelerRepository, Trips, new SqliteSharedDocuments(db), TravelFiles),
             ],
             new SqliteSyncStore(db), Settings, new NtfyRelayFactory(http, "HomeTracker"), Events,
-            files: [ItemPhotos], incomingFolder: vault.IncomingFolder);
+            files: [ItemPhotos, TravelFiles], incomingFolder: vault.IncomingFolder);
         Sync.DeleteGroupRecords = (groupId, _) =>
         {
             photos.DeleteFamily(groupId);
             return Task.CompletedTask;
         };
+        requester.Target = Sync; // documents ask sync for a missing file; sync is built after them
         Sync.Failed += ex => Android.Util.Log.Warn("HomeTracker", $"Sync problem: {ex.GetType().Name}: {ex.Message}");
 
         Events.Add(Sync);     // signs and queues local changes
@@ -91,6 +111,26 @@ public sealed class AppServices : IDisposable
     public ItemPhotos ItemPhotos { get; }
 
     public MedicineService Medicines { get; }
+
+    public SqliteDocumentRepository Documents { get; }
+
+    public SqliteTravelerRepository TravelerRepository { get; }
+
+    public SqliteTripRepository Trips { get; }
+
+    public TravelFiles TravelFiles { get; }
+
+    public SqliteFileKeyStore FileKeys { get; }
+
+    public SearchService Search { get; }
+
+    public TravelerService Travelers { get; }
+
+    public DocumentService DocumentService { get; }
+
+    public ImportService Import { get; }
+
+    public TripService TripService { get; }
 
     public DeviceIdentityStore Identity { get; }
 
@@ -123,4 +163,13 @@ public sealed class AppServices : IDisposable
             : Convert.ToBase64String(Session.KeyRing.Protect(System.Text.Encoding.UTF8.GetBytes(key.Trim()), ClaudeKeySetting)));
 
     public void Dispose() => Vault.Dispose();
+
+    /// <summary>Documents need a file requester and sync needs the documents: this breaks the cycle.</summary>
+    private sealed class LateFileRequester : IFileRequester
+    {
+        public IFileRequester? Target { get; set; }
+
+        public Task RequestFileAsync(string familyId, string fileId, CancellationToken cancellationToken = default) =>
+            Target?.RequestFileAsync(familyId, fileId, cancellationToken) ?? Task.CompletedTask;
+    }
 }

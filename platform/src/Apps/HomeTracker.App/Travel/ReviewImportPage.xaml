@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- The short form every added ticket goes through (D63): pre-filled with what was read, confirmed by the person. -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:HomeTracker.App.Travel"
+             xmlns:s="clr-namespace:HomeTracker.App.Resources.Strings"
+             x:Class="HomeTracker.App.Travel.ReviewImportPage"
+             x:DataType="vm:ReviewImportViewModel"
+             Title="{x:Static s:TravelResources.Review_Title}">
+    <Grid>
+        <ScrollView>
+            <VerticalStackLayout Padding="16,8,16,32" Spacing="6">
+                <Label Text="{x:Static s:TravelResources.Form_Intro}" Style="{StaticResource Subtle}" Margin="0,0,0,6" />
+
+                <Label Text="{x:Static s:TravelResources.Form_Kind}" Style="{StaticResource Subtle}" />
+                <Picker ItemsSource="{Binding KindNames}" SelectedIndex="{Binding KindIndex}" />
+
+                <!-- Journeys, stays, events: one card per leg -->
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Legs}" Spacing="10" IsVisible="{Binding HasLegs}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SegmentEdit">
+                            <Border Style="{StaticResource Card}" Padding="12">
+                                <VerticalStackLayout Spacing="4">
+                                    <Label Text="{Binding FromLabel, Source={RelativeSource AncestorType={x:Type vm:ReviewImportViewModel}}, x:DataType=vm:ReviewImportViewModel}" Style="{StaticResource Subtle}" />
+                                    <Grid ColumnDefinitions="3*,*" ColumnSpacing="8">
+                                        <Entry Text="{Binding FromName}" Placeholder="{x:Static s:TravelResources.Edit_PlacePlaceholder}" />
+                                        <Entry Grid.Column="1" Text="{Binding FromCode}" Placeholder="{x:Static s:TravelResources.Form_CodePlaceholder}" MaxLength="5" />
+                                    </Grid>
+                                    <VerticalStackLayout IsVisible="{Binding HasDestination}" Spacing="4">
+                                        <Label Text="{x:Static s:TravelResources.Edit_To}" Style="{StaticResource Subtle}" />
+                                        <Grid ColumnDefinitions="3*,*" ColumnSpacing="8">
+                                            <Entry Text="{Binding ToName}" Placeholder="{x:Static s:TravelResources.Edit_PlacePlaceholder}" />
+                                            <Entry Grid.Column="1" Text="{Binding ToCode}" Placeholder="{x:Static s:TravelResources.Form_CodePlaceholder}" MaxLength="5" />
+                                        </Grid>
+                                    </VerticalStackLayout>
+                                    <Label Text="{Binding DepartLabel, Source={RelativeSource AncestorType={x:Type vm:ReviewImportViewModel}}, x:DataType=vm:ReviewImportViewModel}" Style="{StaticResource Subtle}" />
+                                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                        <DatePicker Date="{Binding DepartDate}" Format="ddd d MMM yyyy" />
+                                        <TimePicker Grid.Column="1" Time="{Binding DepartTime}" Format="HH:mm" />
+                                    </Grid>
+                                    <VerticalStackLayout IsVisible="{Binding HasArrival}" Spacing="4">
+                                        <Label Text="{Binding ArriveLabel, Source={RelativeSource AncestorType={x:Type vm:ReviewImportViewModel}}, x:DataType=vm:ReviewImportViewModel}" Style="{StaticResource Subtle}" />
+                                        <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                            <DatePicker Date="{Binding ArriveDate}" Format="ddd d MMM yyyy" />
+                                            <TimePicker Grid.Column="1" Time="{Binding ArriveTime}" Format="HH:mm" />
+                                        </Grid>
+                                    </VerticalStackLayout>
+                                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8" IsVisible="{Binding HasDestination}">
+                                        <VerticalStackLayout>
+                                            <Label Text="{x:Static s:TravelResources.Form_Seat}" Style="{StaticResource Subtle}" />
+                                            <Entry Text="{Binding Seat}" Placeholder="{x:Static s:TravelResources.Form_Optional}" />
+                                        </VerticalStackLayout>
+                                        <VerticalStackLayout Grid.Column="1">
+                                            <Label Text="{Binding NumberLabel, Source={RelativeSource AncestorType={x:Type vm:ReviewImportViewModel}}, x:DataType=vm:ReviewImportViewModel}" Style="{StaticResource Subtle}" />
+                                            <Entry Text="{Binding ServiceNumber}" Placeholder="{x:Static s:TravelResources.Form_Optional}" />
+                                        </VerticalStackLayout>
+                                    </Grid>
+                                    <Button Text="{x:Static s:TravelResources.Edit_RemoveLeg}" Style="{StaticResource LinkButton}" HorizontalOptions="Start"
+                                            Command="{Binding RemoveLegCommand, Source={RelativeSource AncestorType={x:Type vm:ReviewImportViewModel}}, x:DataType=vm:ReviewImportViewModel}" CommandParameter="{Binding .}" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+                <Button Text="{x:Static s:TravelResources.Form_AddConnection}" Command="{Binding AddLegCommand}" Style="{StaticResource LinkButton}" HorizontalOptions="Start" IsVisible="{Binding IsJourney}" />
+
+                <!-- Passport / visa -->
+                <VerticalStackLayout IsVisible="{Binding IsIdentity}" Spacing="4">
+                    <Label Text="{x:Static s:TravelResources.Field_DocumentNumber}" Style="{StaticResource Subtle}" />
+                    <Entry Text="{Binding IdentityNumber}" MaxLength="30" />
+                    <Label Text="{x:Static s:TravelResources.Field_Country}" Style="{StaticResource Subtle}" />
+                    <Entry Text="{Binding IdentityCountry}" MaxLength="40" />
+                    <Label Text="{x:Static s:TravelResources.Field_Expires}" Style="{StaticResource Subtle}" />
+                    <DatePicker Date="{Binding ExpiresOn}" Format="d MMM yyyy" />
+                </VerticalStackLayout>
+
+                <!-- Who travels -->
+                <Label Text="{x:Static s:TravelResources.Review_WhoTravels}" Style="{StaticResource Subtle}" Margin="0,8,0,0" />
+                <Picker ItemsSource="{Binding TravelerNames}" SelectedIndex="{Binding TravelerIndex}" IsVisible="{Binding NoNames}" />
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Names}" Spacing="4">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:NameChoice">
+                            <VerticalStackLayout>
+                                <Label Text="{Binding RawName}" FontSize="14" />
+                                <Picker ItemsSource="{Binding Options}" SelectedIndex="{Binding SelectedIndex}" />
+                            </VerticalStackLayout>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <!-- Optional extras -->
+                <Label Text="{Binding ProviderLabel}" Style="{StaticResource Subtle}" Margin="0,8,0,0" IsVisible="{Binding IsIdentity, Converter={StaticResource Not}}" />
+                <Entry Text="{Binding Provider}" MaxLength="80" Placeholder="{x:Static s:TravelResources.Form_Optional}" IsVisible="{Binding IsIdentity, Converter={StaticResource Not}}" />
+                <Label Text="{x:Static s:TravelResources.Form_Pnr}" Style="{StaticResource Subtle}" IsVisible="{Binding IsIdentity, Converter={StaticResource Not}}" />
+                <Entry Text="{Binding Pnr}" MaxLength="30" Placeholder="{x:Static s:TravelResources.Form_Optional}" IsVisible="{Binding IsIdentity, Converter={StaticResource Not}}" />
+
+                <!-- Duplicate -->
+                <Border Style="{StaticResource Card}" Padding="14" IsVisible="{Binding HasDuplicate}" Margin="0,8,0,0">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="{Binding DuplicateText}" />
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Text="{x:Static s:TravelResources.Review_MergeSwitch}" VerticalOptions="Center" />
+                            <Switch Grid.Column="1" IsToggled="{Binding Merge}" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Button Text="{x:Static s:TravelResources.Common_Save}" Command="{Binding SaveCommand}" Margin="0,12,0,0" />
+                <Button Text="{x:Static s:TravelResources.Common_Cancel}" Command="{Binding CancelCommand}" Style="{StaticResource LinkButton}" />
+            </VerticalStackLayout>
+        </ScrollView>
+        <Grid IsVisible="{Binding IsBusy}" BackgroundColor="#66000000">
+            <ActivityIndicator IsRunning="{Binding IsBusy}" Color="White" VerticalOptions="Center" HorizontalOptions="Center" />
+        </Grid>
+    </Grid>
+</ContentPage>

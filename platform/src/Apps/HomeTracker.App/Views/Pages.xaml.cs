@@ -66,10 +66,6 @@ public class ComingSoonPage : ContentPage
     }
 }
 
-public sealed class TravelTabPage() : ComingSoonPage(
-    "Travel",
-    "Tickets, trips, passports and visas come here, behind the fingerprint lock, in a later stage of the preview. Until then, keep using the Travel Vault app.");
-
 public partial class GroupPage : VaultPage
 {
     public GroupPage(GroupViewModel viewModel, SyncScheduler scheduler)

@@ -35,6 +35,13 @@ public sealed class AppSettings
         set => P.Set("lock.afterSeconds", (int)value.TotalSeconds);
     }
 
+    /// <summary>Travel reminders for the whole group's travel (true) or only my own (false). Travel Vault's default: everyone.</summary>
+    public bool AllTravelReminders
+    {
+        get => P.Get("travel.allReminders", true);
+        set => P.Set("travel.allReminders", value);
+    }
+
     public DateTimeOffset? LastUpdateCheck
     {
         get => P.Get("update.lastCheck", 0L) is var ms and > 0 ? DateTimeOffset.FromUnixTimeMilliseconds(ms) : null;

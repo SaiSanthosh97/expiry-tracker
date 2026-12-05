@@ -27,6 +27,12 @@
 	<uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
 	<uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
+	<!-- The app lock and Travel's own lock: fingerprint, face or the phone's own PIN. -->
+	<uses-permission android:name="android.permission.USE_BIOMETRIC" />
+
+	<!-- Travel: "Save to phone" for a ticket, on Android 8–9 only (newer versions need no permission). -->
+	<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+
 	<!-- Bill photos, pack photos (barcode, name, dates) and invite QR codes, read on the phone. Asked only when used. -->
 	<uses-permission android:name="android.permission.CAMERA" />
 	<uses-feature android:name="android.hardware.camera" android:required="false" />

@@ -14,8 +14,8 @@ namespace HomeTracker.App;
 /// </summary>
 [Activity(Theme = "@style/Maui.SplashTheme", MainLauncher = true, LaunchMode = LaunchMode.SingleTask, Exported = true,
     ConfigurationChanges = ConfigChanges.ScreenSize | ConfigChanges.Orientation | ConfigChanges.UiMode | ConfigChanges.ScreenLayout | ConfigChanges.SmallestScreenSize | ConfigChanges.Density)]
-[IntentFilter([Intent.ActionSend], Categories = [Intent.CategoryDefault], DataMimeType = "application/pdf")]
-[IntentFilter([Intent.ActionSend], Categories = [Intent.CategoryDefault], DataMimeType = "image/*")]
+[IntentFilter([Intent.ActionSend, Intent.ActionSendMultiple], Categories = [Intent.CategoryDefault], DataMimeType = "application/pdf")]
+[IntentFilter([Intent.ActionSend, Intent.ActionSendMultiple], Categories = [Intent.CategoryDefault], DataMimeType = "image/*")]
 [IntentFilter([Intent.ActionSend], Categories = [Intent.CategoryDefault], DataMimeType = "text/plain")]
 public class MainActivity : MauiAppCompatActivity
 {
@@ -75,6 +75,13 @@ public class MainActivity : MauiAppCompatActivity
 
     private static async Task HandleAsync(Intent? intent)
     {
+        // A travel reminder was tapped: its document opens on the Travel tab.
+        if (intent?.GetStringExtra(HomeTracker.Platform.Device.Reminders.PlannedReminders.ExtraOpenId) is { } documentId)
+        {
+            intent.RemoveExtra(HomeTracker.Platform.Device.Reminders.PlannedReminders.ExtraOpenId);
+            SharedFiles.OpenTravelDocument(documentId);
+        }
+
         if (intent is null || !SharedContent.IsShare(intent))
         {
             return;
@@ -91,9 +98,10 @@ public class MainActivity : MauiAppCompatActivity
             return;
         }
 
-        if (items.FirstOrDefault(i => !i.IsText) is { } file)
+        // A photo or PDF: a bill or a ticket? Asked once the app is open and unlocked.
+        if (items.Where(i => !i.IsText).ToList() is { Count: > 0 } files)
         {
-            Inbox.Put(file.Content, file.FileName);
+            SharedFiles.Put(files);
         }
     }
 

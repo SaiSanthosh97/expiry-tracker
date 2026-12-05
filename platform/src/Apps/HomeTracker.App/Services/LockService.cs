@@ -27,6 +27,21 @@ public sealed class LockService(AppSettings settings)
 
     public void Left() => _leftAt = DateTimeOffset.UtcNow;
 
+    /// <summary>When the person last proved who they are (fingerprint, face or PIN), so Travel doesn't ask again at once.</summary>
+    public DateTimeOffset? LastAuthenticated { get; private set; }
+
+    /// <summary>Asks for the fingerprint, face or phone PIN now (Travel's own lock uses this too).</summary>
+    public async Task<bool> AuthenticateAsync(string title, string subtitle)
+    {
+        if (Activity is not { } activity || !await AppLock.AuthenticateAsync(activity, title, subtitle))
+        {
+            return false;
+        }
+
+        LastAuthenticated = DateTimeOffset.UtcNow;
+        return true;
+    }
+
     public void Returned()
     {
         if (NeedsUnlock)
@@ -50,14 +65,13 @@ public sealed class LockService(AppSettings settings)
             return false;
         }
 
-        _unlocked = await AppLock.AuthenticateAsync(activity, $"Unlock {AppInfo.Current.Name}", "Use your fingerprint, face or phone PIN");
+        _unlocked = await AuthenticateAsync($"Unlock {AppInfo.Current.Name}", "Use your fingerprint, face or phone PIN");
         _leftAt = null;
         return _unlocked;
     }
 
     /// <summary>Turning the lock on: check it works on this phone first, so nobody locks themselves out.</summary>
-    public async Task<bool> ConfirmIdentityAsync() =>
-        Activity is { } activity && await AppLock.AuthenticateAsync(activity, "Confirm it's you", "Use your fingerprint, face or phone PIN");
+    public Task<bool> ConfirmIdentityAsync() => AuthenticateAsync("Confirm it's you", "Use your fingerprint, face or phone PIN");
 
     /// <summary>The person just turned the lock on and proved it works: don't ask again straight away.</summary>
     public void MarkUnlocked()

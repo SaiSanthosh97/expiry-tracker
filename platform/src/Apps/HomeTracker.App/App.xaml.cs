@@ -12,10 +12,12 @@ public partial class App : Application
     private readonly VaultHost _host;
     private readonly SyncScheduler _scheduler;
     private readonly LockService _lock;
+    private readonly Travel.TravelGate _travelGate;
     private bool _lockShown;
 
-    public App(VaultHost host, SyncScheduler scheduler, LockService lockService)
+    public App(VaultHost host, SyncScheduler scheduler, LockService lockService, Travel.TravelGate travelGate)
     {
+        _travelGate = travelGate;
         InitializeComponent();
         _host = host;
         _scheduler = scheduler;
@@ -29,6 +31,8 @@ public partial class App : Application
         window.Stopped += (_, _) =>
         {
             _lock.Left();
+            _travelGate.Close();
+            (Shell.Current?.CurrentPage as Travel.VaultPage)?.HideForLock();
             _scheduler.SetForeground(false);
         };
         window.Resumed += (_, _) => _ = ResumedAsync();
@@ -74,6 +78,11 @@ public partial class App : Application
         {
             _scheduler.SetForeground(true);
             _ = ItemNavigation.GoAsync(); // a widget or reminder tap that arrived while the app was opening or locked
+            _ = SharedFiles.HandleAsync(); // a bill or ticket shared while the app was opening or locked
+            if (Shell.Current?.CurrentPage is Travel.VaultPage travelPage)
+            {
+                _ = travelPage.CheckGateAsync(); // back on a Travel screen: its own lock
+            }
         }
     }
 }

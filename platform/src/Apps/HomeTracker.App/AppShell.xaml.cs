@@ -23,5 +23,15 @@ public partial class AppShell : Shell
         Routing.RegisterRoute("uib-item", typeof(TrackedItemPage));
         Routing.RegisterRoute("uib-add", typeof(AddTrackedPage));
         Routing.RegisterRoute("uib-attention", typeof(AttentionPage));
+        // Travel tab (Travel Vault's screens; Trips and Search were its tabs).
+        Routing.RegisterRoute("trips", typeof(Travel.TripsPage));
+        Routing.RegisterRoute("search", typeof(Travel.SearchPage));
+        Routing.RegisterRoute("trip", typeof(Travel.TripPage));
+        Routing.RegisterRoute("document", typeof(Travel.DocumentPage));
+        Routing.RegisterRoute("edit", typeof(Travel.EditDocumentPage));
+        Routing.RegisterRoute("review", typeof(Travel.ReviewImportPage));
+        Routing.RegisterRoute("viewer", typeof(Travel.ViewerPage));
+        Routing.RegisterRoute("travelers", typeof(Travel.TravelersPage));
+        Routing.RegisterRoute("deleted", typeof(Travel.RecentlyDeletedPage));
     }
 }
