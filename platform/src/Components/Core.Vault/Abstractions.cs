@@ -40,6 +40,17 @@ public static class RecordTypes
     public const string TrackedItem = "uib";
     public const string Medicine = "med";
     public const string Dose = "dos";
+
+    // Travel section (Travel Vault's tags).
+    public const string Document = "doc";
+    public const string Traveler = "trv";
+    public const string Trip = "trip";
+}
+
+/// <summary>Asks the group's phones for a file this phone doesn't have yet, right now (implemented by sync).</summary>
+public interface IFileRequester
+{
+    Task RequestFileAsync(string familyId, string fileId, CancellationToken cancellationToken = default);
 }
 
 /// <summary>

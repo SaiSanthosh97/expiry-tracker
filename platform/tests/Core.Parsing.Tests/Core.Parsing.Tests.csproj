@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Components/Core.Parsing/Core.Parsing.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="HomeTracker.Platform.Core.Vision" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="../../samples/travel/*.txt" LinkBase="samples" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../samples/travel/*.tsv" LinkBase="samples" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

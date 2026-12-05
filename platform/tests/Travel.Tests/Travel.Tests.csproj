@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The Travel section's use cases (Travel Vault's tests): real encrypted database and file vault in a temp folder,
+       fake OCR / barcode / PDF reading. -->
+  <ItemGroup>
+    <ProjectReference Include="../../src/Components/Storage.Travel/Storage.Travel.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="../../samples/travel/*.txt" LinkBase="samples" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

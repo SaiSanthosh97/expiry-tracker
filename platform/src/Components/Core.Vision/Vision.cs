@@ -26,9 +26,15 @@ public sealed record RecognizedText(string Text, IReadOnlyList<LayoutWord> Words
 }
 
 /// <summary>One word and where it sits on the page (pixels, origin top-left, photo the right way up).</summary>
+/// <remarks>Units only need to be consistent within one page: PDF points, image pixels or character cells.</remarks>
 public sealed record LayoutWord(string Text, double Left, double Top, double Right, double Bottom, int Page = 0)
 {
+    public double CenterX => (Left + Right) / 2;
+
     public double CenterY => (Top + Bottom) / 2;
+
+    /// <summary>Average width of one character: the yardstick for "is this gap a space or a new column?".</summary>
+    public double CharWidth => Math.Max((Right - Left) / Math.Max(Text.Length, 1), 0.01);
 
     public double Height => Math.Max(Bottom - Top, 0.01);
 }

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The Travel section over real sync (Travel Vault's tests): complete phones through an in-memory relay that forgets like ntfy.sh. -->
+  <ItemGroup>
+    <ProjectReference Include="../../src/Components/Core.Sync/Core.Sync.csproj" />
+    <ProjectReference Include="../../src/Components/Storage.Travel/Storage.Travel.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="../Lists.Sync.Tests/InMemoryRelay.cs" Link="InMemoryRelay.cs" />
+    <None Include="../../samples/travel/*.txt" LinkBase="samples" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

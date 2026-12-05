@@ -27,6 +27,17 @@
     <Project Path="src/Components/Core.ShelfLife/Core.ShelfLife.csproj" />
     <Project Path="src/Components/Storage.UseItBefore/Storage.UseItBefore.csproj" />
   </Folder>
+  <Folder Name="/Sections/Travel/">
+    <Project Path="src/Components/Core.Documents/Core.Documents.csproj" />
+    <Project Path="src/Components/Core.Duplicates/Core.Duplicates.csproj" />
+    <Project Path="src/Components/Core.Parsing/Core.Parsing.csproj" />
+    <Project Path="src/Components/Core.Reminders/Core.Reminders.csproj" />
+    <Project Path="src/Components/Core.Search/Core.Search.csproj" />
+    <Project Path="src/Components/Core.Travel/Core.Travel.csproj" />
+    <Project Path="src/Components/Core.Travelers/Core.Travelers.csproj" />
+    <Project Path="src/Components/Core.Trips/Core.Trips.csproj" />
+    <Project Path="src/Components/Storage.Travel/Storage.Travel.csproj" />
+  </Folder>
   <Folder Name="/Components/Android/">
     <Project Path="src/Components/Device.BackgroundWork/Device.BackgroundWork.csproj" />
     <Project Path="src/Components/Device.Files/Device.Files.csproj" />
@@ -65,5 +76,15 @@
     <Project Path="tests/Core.ProductCatalog.Tests/Core.ProductCatalog.Tests.csproj" />
     <Project Path="tests/Core.ShelfLife.Tests/Core.ShelfLife.Tests.csproj" />
     <Project Path="tests/UseItBefore.Sync.Tests/UseItBefore.Sync.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tests/Travel/">
+    <Project Path="tests/Core.Documents.Tests/Core.Documents.Tests.csproj" />
+    <Project Path="tests/Core.Parsing.Tests/Core.Parsing.Tests.csproj" />
+    <Project Path="tests/Core.Reminders.Tests/Core.Reminders.Tests.csproj" />
+    <Project Path="tests/Core.Search.Tests/Core.Search.Tests.csproj" />
+    <Project Path="tests/Core.Travelers.Tests/Core.Travelers.Tests.csproj" />
+    <Project Path="tests/Core.Trips.Tests/Core.Trips.Tests.csproj" />
+    <Project Path="tests/Travel.Tests/Travel.Tests.csproj" />
+    <Project Path="tests/Travel.Sync.Tests/Travel.Sync.Tests.csproj" />
   </Folder>
 </Solution>

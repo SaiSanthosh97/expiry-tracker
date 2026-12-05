@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- The Travel section's storage (from Travel Vault): documents, travellers, trips and the search index, as a
+         SchemaModule in the encrypted vault database. -->
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Storage.Sqlite/Storage.Sqlite.csproj" />
+    <ProjectReference Include="../Core.Travel/Core.Travel.csproj" />
+  </ItemGroup>
+
+</Project>

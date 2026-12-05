@@ -11,7 +11,7 @@ namespace HomeTracker.Platform.Core.Sync;
 /// SHA-256, and hand it to the section that refers to it. Attachments expire after ~3 h, so a phone that missed
 /// them asks again, and any phone that has the file answers.
 /// </summary>
-public sealed partial class FamilySync
+public sealed partial class FamilySync : IFileRequester
 {
     /// <summary>Opening a file this phone doesn't have yet: ask the group right now instead of waiting for the next cycle.</summary>
     public async Task RequestFileAsync(string familyId, string fileId, CancellationToken cancellationToken = default)
