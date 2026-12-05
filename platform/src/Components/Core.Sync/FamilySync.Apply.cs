@@ -95,6 +95,11 @@ public sealed partial class FamilySync
             return false;
         }
 
+        if (incoming.KeyEpoch > local.KeyEpoch)
+        {
+            await RetireUpgradeInviteAsync(local.Id, ct); // a new key: the old home secret lets nobody in any more
+        }
+
         var wasAdmitted = Admitted(local);
         await _families.SaveAsync(incoming, ct);
         ctx.Family = incoming;

@@ -5,10 +5,16 @@ using HomeTracker.App.Services;
 namespace HomeTracker.App.ViewModels;
 
 /// <summary>Decides where the app starts: first-launch setup, or the lists.</summary>
-public sealed class StartViewModel(VaultHost host, UpdateService updates, LockService lockService)
+public sealed class StartViewModel(VaultHost host, UpdateService updates, LockService lockService, AppSettings settings)
 {
     public async Task RouteAsync()
     {
+        // Arrived as Use It Before's update: set up with the name it had there, and bring its data over (no questions).
+        if (!host.IsSetUp && UseItBeforeMove.Pending)
+        {
+            await host.CreateAsync(UseItBeforeMove.OldName);
+        }
+
         if (!host.IsSetUp)
         {
             await Nav.GoAsync("//welcome");
@@ -22,7 +28,25 @@ public sealed class StartViewModel(VaultHost host, UpdateService updates, LockSe
             return;
         }
 
-        await Nav.HomeAsync();
+        if (UseItBeforeMove.Pending)
+        {
+            Dialogs.Toast("Bringing over your items from Use It Before…");
+            if (await UseItBeforeMove.RunAsync(host, settings))
+            {
+                Dialogs.Toast("Your Use It Before items are here, on the Use It Before tab.");
+                await Nav.GoAsync("//main/useitbefore");
+            }
+            else
+            {
+                Dialogs.Toast("Couldn't bring over everything from Use It Before yet. It tries again next time the app opens.");
+                await Nav.HomeAsync();
+            }
+        }
+        else
+        {
+            await Nav.HomeAsync();
+        }
+
         var app = (App)Application.Current!;
         if (lockService.IsEnabled && !await lockService.UnlockAsync())
         {

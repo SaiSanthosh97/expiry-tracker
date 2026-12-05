@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Use It Before's homes becoming groups on several phones, with Use It Before's real file layout. -->
+  <ItemGroup>
+    <ProjectReference Include="../../src/Components/Migration.UseItBefore/Migration.UseItBefore.csproj" />
+    <ProjectReference Include="../../src/Components/Storage.UseItBefore/Storage.UseItBefore.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="../Lists.Sync.Tests/InMemoryRelay.cs" Link="InMemoryRelay.cs" />
+    <Compile Include="../UseItBefore.Sync.Tests/Phone.cs" Link="Phone.cs" />
+  </ItemGroup>
+
+</Project>

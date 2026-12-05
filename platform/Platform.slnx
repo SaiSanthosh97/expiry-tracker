@@ -26,6 +26,7 @@
     <Project Path="src/Components/Core.ProductCatalog/Core.ProductCatalog.csproj" />
     <Project Path="src/Components/Core.ShelfLife/Core.ShelfLife.csproj" />
     <Project Path="src/Components/Storage.UseItBefore/Storage.UseItBefore.csproj" />
+    <Project Path="src/Components/Migration.UseItBefore/Migration.UseItBefore.csproj" />
   </Folder>
   <Folder Name="/Sections/Travel/">
     <Project Path="src/Components/Core.Documents/Core.Documents.csproj" />
@@ -76,6 +77,7 @@
     <Project Path="tests/Core.ProductCatalog.Tests/Core.ProductCatalog.Tests.csproj" />
     <Project Path="tests/Core.ShelfLife.Tests/Core.ShelfLife.Tests.csproj" />
     <Project Path="tests/UseItBefore.Sync.Tests/UseItBefore.Sync.Tests.csproj" />
+    <Project Path="tests/Migration.UseItBefore.Tests/Migration.UseItBefore.Tests.csproj" />
   </Folder>
   <Folder Name="/tests/Travel/">
     <Project Path="tests/Core.Documents.Tests/Core.Documents.Tests.csproj" />

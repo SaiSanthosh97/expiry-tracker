@@ -63,6 +63,7 @@
 		<ProjectReference Include="..\..\Components\Core.ProductCatalog\Core.ProductCatalog.csproj" />
 		<ProjectReference Include="..\..\Components\Device.HomeWidget\Device.HomeWidget.csproj" />
 		<ProjectReference Include="..\..\Components\Storage.Travel\Storage.Travel.csproj" />
+		<ProjectReference Include="..\..\Components\Migration.UseItBefore\Migration.UseItBefore.csproj" />
 	</ItemGroup>
 
 </Project>

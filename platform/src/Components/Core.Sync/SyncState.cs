@@ -157,7 +157,8 @@ public sealed class ReplayWindow
 }
 
 /// <summary>An invite this (admin) phone created and still accepts.</summary>
-public sealed record StoredInvite(string InviteId, bool Remote, string? JoinTopic, byte[] JoinSecret, DateTimeOffset ExpiresAt, bool Used = false);
+/// <param name="Upgrade">A Use It Before home's joining secret: reused by every phone of the home, and joiners become admins (as all were equal there).</param>
+public sealed record StoredInvite(string InviteId, bool Remote, string? JoinTopic, byte[] JoinSecret, DateTimeOffset ExpiresAt, bool Used = false, bool Upgrade = false);
 
 /// <summary>A remote join waiting for the admin to compare the safety code and approve.</summary>
 public sealed record PendingJoin(string InviteId, MemberCard Member, string SafetyCode, DateTimeOffset ReceivedAt);

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Brings Use It Before's own data (its plain SQLite file and photos, in the same app folder, since this app
+         replaces it as an update) into the encrypted vault: homes become groups, items, medicines and doses carry over. -->
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Core.Sync/Core.Sync.csproj" />
+    <ProjectReference Include="../Core.Items/Core.Items.csproj" />
+    <ProjectReference Include="../Core.Medicines/Core.Medicines.csproj" />
+    <ProjectReference Include="../Storage.Sqlite/Storage.Sqlite.csproj" />
+  </ItemGroup>
+
+</Project>

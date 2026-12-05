@@ -111,8 +111,26 @@ public sealed partial class FamilySync
             return;
         }
 
-        await AdmitAsync(ctx.Self, ctx.Family, body.Member, invite, ct);
+        if (invite.Upgrade && ctx.Family.Find(body.Member.MemberId) is not null)
+        {
+            return; // already in (a phone repeats its announcement when it admits someone)
+        }
+
+        try
+        {
+            await AdmitAsync(ctx.Self, ctx.Family, body.Member, invite, ct);
+        }
+        catch (FamilyRuleException) when (invite.Upgrade)
+        {
+            return; // e.g. a removed phone: the home's secret doesn't bring it back
+        }
+
         ctx.Family = await _families.GetAsync(ctx.Family.Id, ct) ?? ctx.Family;
+        if (invite.Upgrade)
+        {
+            // The newcomer doesn't know this phone yet: announce again, so it admits this phone back.
+            await AnnounceUpgradeAsync(ctx.Family, ctx.Self, ct);
+        }
     }
 
     // ------------------------------------------------------------------ remote (text + approval)
@@ -369,6 +387,7 @@ public sealed partial class FamilySync
     {
         var (family, self) = await RequireAdminFamilyAsync(familyId, cancellationToken);
         family.RemoveMember(memberId, self.MemberId, _session.Now);
+        await RetireUpgradeInviteAsync(familyId, cancellationToken);
         await RotateAsync(family, cancellationToken);
     }
 
@@ -505,8 +524,16 @@ public sealed partial class FamilySync
             },
             self.MemberId);
 
-        var invites = await StoredInvitesAsync(family.Id, ct);
-        await SetInvitesAsync(family.Id, invites.Select(i => i.InviteId == invite.InviteId ? i with { Used = true } : i).ToList(), ct);
+        if (added && invite.Upgrade)
+        {
+            family.SetRole(card.MemberId, MemberRole.Admin, self.MemberId); // everyone in a Use It Before home was equal
+        }
+
+        if (!invite.Upgrade)
+        {
+            var invites = await StoredInvitesAsync(family.Id, ct);
+            await SetInvitesAsync(family.Id, invites.Select(i => i.InviteId == invite.InviteId ? i with { Used = true } : i).ToList(), ct);
+        }
         if (!added)
         {
             return;
