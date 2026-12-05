@@ -93,7 +93,7 @@ public sealed partial class GroupViewModel(VaultHost host, AppSettings settings,
             return;
         }
 
-        var me = s.Session.MemberId;
+        var me = s.Session.MemberIdIn(_group.Id);
         GroupName = _group.Name;
         IsAdmin = _group.IsAdmin(me);
         Currency = _group.Currency;
@@ -134,7 +134,7 @@ public sealed partial class GroupViewModel(VaultHost host, AppSettings settings,
             return;
         }
 
-        _group.SetCurrency(value, host.Services.Session.MemberId);
+        _group.SetCurrency(value, host.Services.Session.MemberIdIn(_group.Id));
         _ = SaveGroupAsync();
     }
 
@@ -185,7 +185,7 @@ public sealed partial class GroupViewModel(VaultHost host, AppSettings settings,
 
         try
         {
-            _group.SetSections(chosen, host.Services.Session.MemberId);
+            _group.SetSections(chosen, host.Services.Session.MemberIdIn(_group.Id));
         }
         catch (FamilyRuleException ex)
         {
@@ -215,7 +215,7 @@ public sealed partial class GroupViewModel(VaultHost host, AppSettings settings,
             return;
         }
 
-        _group.SetAiReading(on, host.Services.Session.MemberId);
+        _group.SetAiReading(on, host.Services.Session.MemberIdIn(_group.Id));
         ShowSettings(_group);
         await SaveGroupAsync();
     }
@@ -314,7 +314,7 @@ public sealed partial class GroupViewModel(VaultHost host, AppSettings settings,
         {
             if (choice == admin)
             {
-                _group.SetRole(row.MemberId, MemberRole.Admin, host.Services.Session.MemberId);
+                _group.SetRole(row.MemberId, MemberRole.Admin, host.Services.Session.MemberIdIn(_group.Id));
                 await SaveGroupAsync();
             }
             else if (choice == remove && await dialogs.ConfirmAsync(remove, $"Remove {row.Name}? Their phone gets nothing new from now on (the group key changes). What it already has stays on it.", "Remove"))
@@ -342,7 +342,7 @@ public sealed partial class GroupViewModel(VaultHost host, AppSettings settings,
         {
             try
             {
-                _group.Rename(name, host.Services.Session.MemberId);
+                _group.Rename(name, host.Services.Session.MemberIdIn(_group.Id));
                 await SaveGroupAsync();
             }
             catch (FamilyRuleException ex)

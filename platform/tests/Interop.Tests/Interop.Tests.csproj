@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Phones that moved to this app keep syncing with family phones that haven't yet. The "unmoved" phones run the
+    real Travel Vault and Family Lists code (from their own repositories, next to this one); the moved ones run this
+    app's. They share one in-memory relay that forgets like ntfy.sh.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="../../src/Components/Core.Sync/Core.Sync.csproj" />
+    <ProjectReference Include="../../src/Components/Storage.Travel/Storage.Travel.csproj" />
+    <ProjectReference Include="../../../../Travel Vault/src/Components/Core.Sync/Core.Sync.csproj" />
+    <ProjectReference Include="../../../../Travel Vault/src/Components/Storage.Sqlite/Storage.Sqlite.csproj" />
+    <ProjectReference Include="../../src/Components/Storage.Lists/Storage.Lists.csproj" />
+    <ProjectReference Include="../../../../AI Agent/To-Do Agent/src/Components/Core.Sync/Core.Sync.csproj" />
+    <ProjectReference Include="../../../../AI Agent/To-Do Agent/src/Components/Storage.Sqlite/Storage.Sqlite.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="../Lists.Sync.Tests/InMemoryRelay.cs" Link="InMemoryRelay.cs" />
+    <Compile Include="../Travel.Sync.Tests/Phone.cs" Link="Phone.cs" />
+    <Compile Include="../Lists.Sync.Tests/Phone.cs" Link="ListsPhone.cs" />
+    <None Include="../../samples/travel/*.txt" LinkBase="samples" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

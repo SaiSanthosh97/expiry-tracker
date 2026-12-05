@@ -106,11 +106,11 @@ public partial class ListsViewModel(VaultHost host, AppSettings settings, SyncSc
         var section = ShowLists ? GroupSections.Lists : GroupSections.Expenses;
         SectionOff = !current.Uses(section);
         SectionOffText = $"{current.Name} doesn't use {(ShowLists ? "lists" : "expenses")}. "
-            + (current.IsAdmin(s.Session.MemberId) ? "You can turn it on in More → Groups." : "An admin of the group can turn it on.");
+            + (current.IsAdmin(s.Session.MemberIdIn(current.Id)) ? "You can turn it on in More → Groups." : "An admin of the group can turn it on.");
         ListsVisible = ShowLists && !SectionOff;
         ExpensesVisible = ShowExpenses && !SectionOff;
         Waiting = !FamilySync.Admitted(current);
-        JoinRequests = current.IsAdmin(s.Session.MemberId) ? (await s.Sync.PendingJoinsAsync(current.Id)).Count : 0;
+        JoinRequests = current.IsAdmin(s.Session.MemberIdIn(current.Id)) ? (await s.Sync.PendingJoinsAsync(current.Id)).Count : 0;
 
         var now = Period.Of(s.Session.Today);
         foreach (var list in await s.Lists.ListsAsync(current.Id))

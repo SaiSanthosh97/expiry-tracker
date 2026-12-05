@@ -153,7 +153,7 @@ public sealed partial class UseItBeforeViewModel : ObservableObject, ILoads
         var usesMedicines = current.Uses(GroupSections.Medicines);
         SectionOff = !usesFood && !usesMedicines;
         SectionOffText = $"{current.Name} doesn't use Use It Before. "
-            + (current.IsAdmin(s.Session.MemberId) ? "You can turn on Food or Medicines in More → Groups." : "An admin of the group can turn it on.");
+            + (current.IsAdmin(s.Session.MemberIdIn(current.Id)) ? "You can turn on Food or Medicines in More → Groups." : "An admin of the group can turn it on.");
         ShowItems = !SectionOff;
 
         // Only the chips for the sections this group uses; keep the chosen one if it's still there.

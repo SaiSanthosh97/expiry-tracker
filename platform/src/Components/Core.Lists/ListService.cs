@@ -103,7 +103,7 @@ public sealed class ListService(VaultSession session, IListRepository repo, Vaul
             Period = period,
             Status = MonthStatus.Draft,
             Version = Seeds.Version,
-            UpdatedBy = session.MemberId,
+            UpdatedBy = session.MemberIdIn(list.FamilyId),
             UpdatedAt = session.Now,
         };
 
@@ -223,7 +223,7 @@ public sealed class ListService(VaultSession session, IListRepository repo, Vaul
         Position = carried.Position,
         CreatedAt = session.Now,
         Version = Seeds.Version,
-        UpdatedBy = session.MemberId,
+        UpdatedBy = session.MemberIdIn(list.FamilyId),
         UpdatedAt = session.Now,
     };
 

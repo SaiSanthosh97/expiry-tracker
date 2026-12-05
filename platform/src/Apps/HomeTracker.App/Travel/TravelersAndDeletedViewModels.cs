@@ -29,10 +29,10 @@ public sealed partial class TravelersViewModel(VaultHost host, ImportCoordinator
             var member = t.LinkedMemberId is { } m ? family?.Find(m)?.DisplayName : null;
             var details = string.Join(" · ", new[]
             {
-                t.LinkedMemberId == s.Session.MemberId ? TravelResources.Travelers_You : member is null ? null : string.Format(TravelResources.Travelers_Phone, member),
+                t.LinkedMemberId == s.Session.MemberIdIn(familyId) ? TravelResources.Travelers_You : member is null ? null : string.Format(TravelResources.Travelers_Phone, member),
                 t.Aliases.Count == 0 ? null : string.Format(TravelResources.Travelers_AlsoPrinted, string.Join(", ", t.Aliases)),
             }.Where(x => x is not null));
-            Travelers.Add(new TravelerRow(t.Id, t.DisplayName, details, t.LinkedMemberId == s.Session.MemberId));
+            Travelers.Add(new TravelerRow(t.Id, t.DisplayName, details, t.LinkedMemberId == s.Session.MemberIdIn(familyId)));
         }
     }
 
@@ -82,7 +82,7 @@ public sealed partial class TravelersViewModel(VaultHost host, ImportCoordinator
         }
         else if (choice == TravelResources.Travelers_ThisIsMe)
         {
-            await s.Travelers.LinkMemberAsync(row.Id, s.Session.MemberId);
+            await s.Travelers.LinkMemberAsync(row.Id, await importer.CurrentFamilyAsync() is { } groupId ? s.Session.MemberIdIn(groupId) : s.Session.MemberId);
         }
         else if (choice == TravelResources.Common_Delete && await dialogs.ConfirmAsync(TravelResources.Common_Delete, string.Format(TravelResources.Travelers_DeleteText, row.Name), TravelResources.Common_Delete))
         {

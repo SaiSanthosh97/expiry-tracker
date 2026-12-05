@@ -28,7 +28,7 @@ public sealed class TravelerService(VaultSession session, ITravelerRepository tr
     public async Task<Traveler> MyTravelerAsync(string familyId, CancellationToken cancellationToken = default)
     {
         var all = await travelers.ListAsync(familyId, cancellationToken: cancellationToken);
-        if (all.FirstOrDefault(t => t.LinkedMemberId == session.MemberId) is { } linked)
+        if (all.FirstOrDefault(t => t.LinkedMemberId == session.MemberIdIn(familyId)) is { } linked)
         {
             return linked;
         }
@@ -36,12 +36,12 @@ public sealed class TravelerService(VaultSession session, ITravelerRepository tr
         var match = PassengerMatcher.Match(session.DisplayName, all.Where(t => t.LinkedMemberId is null).ToList());
         if (match is { Strength: MatchStrength.Exact, Traveler: { } existing })
         {
-            existing.LinkedMemberId = session.MemberId;
+            existing.LinkedMemberId = session.MemberIdIn(familyId);
             await SaveAsync(existing, cancellationToken);
             return existing;
         }
 
-        return await CreateAsync(familyId, session.DisplayName, session.MemberId, cancellationToken);
+        return await CreateAsync(familyId, session.DisplayName, session.MemberIdIn(familyId), cancellationToken);
     }
 
     public async Task RenameAsync(string travelerId, string newName, CancellationToken cancellationToken = default)

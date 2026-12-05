@@ -99,16 +99,14 @@ public sealed record RekeyBody(int Epoch, string Topic, Dictionary<string, strin
 /// </summary>
 public static class WireCodec
 {
-    private const string Prefix = "fl2.";
-
     /// <summary>Padding buckets (bytes): hides how big a change is. The largest still fits ntfy's ~4 KB message limit.</summary>
     private static readonly int[] Buckets = [384, 768, 1536, 2600];
 
     public static int MaxPayload => Buckets[^1] - 4;
 
-    public static byte[] MessageKey(byte[] familyKey) => KeyDerivation.Derive(familyKey, "msg");
+    public static byte[] MessageKey(byte[] familyKey, SyncDialect? dialect = null) => KeyDerivation.Derive(familyKey, "msg", dialect ?? SyncDialect.FamilyLists);
 
-    public static string Encode(Envelope envelope, byte[] familyKey, int epoch, DeviceKeyPair signer)
+    public static string Encode(Envelope envelope, byte[] familyKey, int epoch, DeviceKeyPair signer, SyncDialect? dialect = null)
     {
         var compressed = Gzip(JsonSerializer.SerializeToUtf8Bytes(envelope, JsonDefaults.Options));
         var bucket = Buckets.FirstOrDefault(b => b >= compressed.Length + 4);
@@ -121,27 +119,29 @@ public static class WireCodec
         BinaryPrimitives.WriteInt32BigEndian(padded, compressed.Length);
         compressed.CopyTo(padded, 4);
 
-        var box = AeadBox.Seal(MessageKey(familyKey), padded, Label(envelope.FamilyId, epoch));
+        dialect ??= SyncDialect.FamilyLists;
+        var box = AeadBox.Seal(MessageKey(familyKey, dialect), padded, Label(envelope.FamilyId, epoch));
         var signature = signer.Sign(box);
-        return $"{Prefix}{epoch}.{B64(box)}.{B64(signature)}";
+        return $"{dialect.MessagePrefix}{epoch}.{B64(box)}.{B64(signature)}";
     }
 
     /// <summary>Reads the epoch without decrypting, to choose the key.</summary>
-    public static int? EpochOf(string text)
+    public static int? EpochOf(string text, SyncDialect? dialect = null)
     {
-        if (!text.StartsWith(Prefix, StringComparison.Ordinal))
+        var prefix = (dialect ?? SyncDialect.FamilyLists).MessagePrefix;
+        if (!text.StartsWith(prefix, StringComparison.Ordinal))
         {
             return null;
         }
 
-        var end = text.IndexOf('.', Prefix.Length);
-        return end > 0 && int.TryParse(text.AsSpan(Prefix.Length, end - Prefix.Length), out var epoch) ? epoch : null;
+        var end = text.IndexOf('.', prefix.Length);
+        return end > 0 && int.TryParse(text.AsSpan(prefix.Length, end - prefix.Length), out var epoch) ? epoch : null;
     }
 
     /// <returns>The envelope plus the ciphertext and signature (for verifying the sender), or null if it can't be opened.</returns>
-    public static (Envelope Envelope, byte[] Box, byte[] Signature)? Decode(string text, string familyId, byte[] familyKey)
+    public static (Envelope Envelope, byte[] Box, byte[] Signature)? Decode(string text, string familyId, byte[] familyKey, SyncDialect? dialect = null)
     {
-        var epoch = EpochOf(text);
+        var epoch = EpochOf(text, dialect);
         var parts = text.Split('.');
         if (epoch is null || parts.Length != 4)
         {
@@ -152,7 +152,7 @@ public static class WireCodec
         {
             var box = FromB64(parts[2]);
             var signature = FromB64(parts[3]);
-            var padded = AeadBox.Open(MessageKey(familyKey), box, Label(familyId, epoch.Value));
+            var padded = AeadBox.Open(MessageKey(familyKey, dialect), box, Label(familyId, epoch.Value));
             if (padded is null || padded.Length < 4)
             {
                 return null;
@@ -206,7 +206,7 @@ public static class WireCodec
     }
 
     /// <summary>True when the envelope encodes small enough for one relay message.</summary>
-    public static bool Fits(Envelope envelope, byte[] familyKey, DeviceKeyPair signer)
+    public static bool Fits(Envelope envelope, byte[] familyKey, DeviceKeyPair signer, SyncDialect? dialect = null)
     {
         try
         {

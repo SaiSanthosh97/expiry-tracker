@@ -96,7 +96,7 @@ public sealed class DocumentService(
             return;
         }
 
-        if (visibility == Visibility.Private && doc.OwnerMemberId != session.MemberId)
+        if (visibility == Visibility.Private && doc.OwnerMemberId != session.MemberIdIn(doc.FamilyId))
         {
             throw new InvalidOperationException("Only the person who added a document can make it private.");
         }

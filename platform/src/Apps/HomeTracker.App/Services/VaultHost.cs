@@ -53,6 +53,7 @@ public sealed class VaultHost(AppSettings settings, HttpClient http) : IVaultCha
             }
 
             Attach(vault);
+            await _services!.Sync.LoadGroupIdentitiesAsync(); // groups carried over from other apps keep their identity
             return true;
         }
         finally

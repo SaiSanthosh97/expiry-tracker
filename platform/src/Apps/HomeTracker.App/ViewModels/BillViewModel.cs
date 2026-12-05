@@ -159,7 +159,7 @@ public sealed partial class BillViewModel(VaultHost host, Dialogs dialogs) : Obs
         TotalLabel = $"Total ({_currency})";
         ReadBy = !IsDraft ? "" : bill.ReadBy == "claude" ? "Read by Claude. Check each line." : "Read on this phone. Check each line: fix names and amounts, and match each to your list.";
         ConfirmText = $"Add to {Period.Label(month.Period)}";
-        HasPhoto = bill.PhotoId is not null && bill.PhotoOn == s.Session.MemberId;
+        HasPhoto = bill.PhotoId is not null && bill.PhotoOn == s.Session.MemberIdIn(bill.FamilyId);
         Summary = $"{Money.Format(bill.Total, _currency)} · {bill.BillDate?.ToString("d MMM yyyy", CultureInfo.CurrentCulture)}";
 
         Lines.Clear();

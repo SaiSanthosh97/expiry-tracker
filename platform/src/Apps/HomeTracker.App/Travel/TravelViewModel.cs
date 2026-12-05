@@ -89,7 +89,7 @@ public sealed partial class TravelViewModel(VaultHost host, AppSettings settings
         NoScreenLock = !gate.CanLock;
         SectionOff = !family.Uses(GroupSections.Travel);
         SectionOffText = $"{family.Name} doesn't use Travel. "
-            + (family.IsAdmin(s.Session.MemberId) ? "You can turn it on in More → Groups." : "An admin of the group can turn it on.");
+            + (family.IsAdmin(s.Session.MemberIdIn(family.Id)) ? "You can turn it on in More → Groups." : "An admin of the group can turn it on.");
         HasFamily = !SectionOff;
         if (SectionOff)
         {

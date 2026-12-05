@@ -83,7 +83,7 @@ public static class TravelSync
 
             // Files this phone added go out right after the document, once.
             var newFiles = new List<string>();
-            foreach (var file in doc.Files.Where(f => f.AddedBy == session.MemberId))
+            foreach (var file in doc.Files.Where(f => f.AddedBy == session.MemberIdIn(doc.FamilyId)))
             {
                 if (await files.HasAsync(file.Id, ct))
                 {
@@ -107,7 +107,7 @@ public static class TravelSync
                 return false;
             }
 
-            if (local is { Visibility: Visibility.Private } && local.OwnerMemberId == session.MemberId)
+            if (local is { Visibility: Visibility.Private } && local.OwnerMemberId == session.MemberIdIn(familyId))
             {
                 return false; // my private document: nobody else may change it
             }

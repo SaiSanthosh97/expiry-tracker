@@ -102,6 +102,12 @@ internal static class Keys
 
     public static string Removed(string familyId) => $"family.{familyId}.removed";
 
+    /// <summary>The group's sync dialect (see <see cref="Security.SyncDialect"/>); missing means Family Lists'.</summary>
+    public static string Dialect(string familyId) => $"family.{familyId}.dialect";
+
+    /// <summary>This phone's own identity in a group carried over from another app (keys wrapped by the key ring).</summary>
+    public static string Identity(string familyId) => $"family.{familyId}.identity";
+
     public static string OldTopics(string familyId) => $"family.{familyId}.oldTopics";
 
     public static string Invites(string familyId) => $"family.{familyId}.invites";
@@ -157,4 +163,5 @@ public sealed record StoredInvite(string InviteId, bool Remote, string? JoinTopi
 public sealed record PendingJoin(string InviteId, MemberCard Member, string SafetyCode, DateTimeOffset ReceivedAt);
 
 /// <summary>A join this phone requested and is waiting on.</summary>
-public sealed record OutgoingJoin(Families.RemoteInvite Invite, DateTimeOffset RequestedAt);
+/// <param name="Dialect">The invite's dialect (the invite itself doesn't store it).</param>
+public sealed record OutgoingJoin(Families.RemoteInvite Invite, DateTimeOffset RequestedAt, string? Dialect = null);

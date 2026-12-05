@@ -1,3 +1,4 @@
+using System.Text.Json;
 using HomeTracker.Platform.Core.Families;
 using HomeTracker.Platform.Core.Vault;
 
@@ -72,6 +73,7 @@ public sealed partial class FamilySync
             return false;
         }
 
+        KeepFieldsOlderAppsDontKnow(local, incoming, change.Payload);
         var byAdmin = local.IsAdmin(change.Author);
         if (!byAdmin && !IsSelfLeave(local, incoming, change.Author))
         {
@@ -98,18 +100,18 @@ public sealed partial class FamilySync
         ctx.Family = incoming;
         ctx.Relay = _relays.For(incoming.RelayServer);
 
-        foreach (var added in incoming.ActiveMembers.Where(m => local.Find(m.MemberId) is null && m.MemberId != Me))
+        foreach (var added in incoming.ActiveMembers.Where(m => local.Find(m.MemberId) is null && m.MemberId != ctx.Self.MemberId))
         {
             Tell(local.Id, $"{added.DisplayName} joined {incoming.Name}");
         }
 
-        if (incoming.Find(Me) is { IsActive: false })
+        if (incoming.Find(ctx.Self.MemberId) is { IsActive: false })
         {
             await MarkRemovedAsync(incoming, ct);
             return true;
         }
 
-        if (!wasAdmitted && incoming.IsActiveMember(Me))
+        if (!wasAdmitted && incoming.IsActiveMember(ctx.Self.MemberId))
         {
             ctx.JustAdmitted = true;
             Tell(local.Id, $"You joined {incoming.Name}");
@@ -117,7 +119,7 @@ public sealed partial class FamilySync
 
         // Someone left on their own: they still hold the key, so the lead admin rotates it.
         var leavers = incoming.Members.Where(m => !m.IsActive && local.Find(m.MemberId) is { IsActive: true }).ToList();
-        if (leavers.Count > 0 && LeadAdmin(incoming) == Me)
+        if (leavers.Count > 0 && LeadAdmin(incoming) == ctx.Self.MemberId)
         {
             ctx.NeedsRotation = true;
         }
@@ -143,6 +145,31 @@ public sealed partial class FamilySync
 
         return local.Members.Where(m => m.MemberId != author).All(m =>
             incoming.Find(m.MemberId) is { } x && x.Role == m.Role && x.RemovedAt == m.RemovedAt);
+    }
+
+    /// <summary>
+    /// Family Lists and Travel Vault phones that haven't moved to this app yet write the group record without the
+    /// fields they don't know (sections, the AI switch; Travel Vault also the currency). Their edit mustn't reset
+    /// what this app set, so a field missing from the JSON keeps this phone's value.
+    /// </summary>
+    private static void KeepFieldsOlderAppsDontKnow(Family local, Family incoming, string payload)
+    {
+        using var json = JsonDocument.Parse(payload);
+        var root = json.RootElement;
+        if (!root.TryGetProperty("sections", out _))
+        {
+            incoming.Sections = local.Sections;
+        }
+
+        if (!root.TryGetProperty("aiReading", out _))
+        {
+            incoming.AiReading = local.AiReading;
+        }
+
+        if (!root.TryGetProperty("currency", out _))
+        {
+            incoming.Currency = local.Currency;
+        }
     }
 
     private static bool SameSections(List<string>? a, List<string>? b) =>

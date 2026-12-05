@@ -112,5 +112,29 @@ public sealed class VaultSession(string memberId, string displayName, KeyRing ke
 
     public DateOnly Today => DateOnly.FromDateTime(Clock.UtcNow.ToLocalTime().DateTime);
 
-    public void Stamp(IVersioned record) => record.Touch(Versions, MemberId, Now);
+    /// <summary>
+    /// This phone's member id in a group. Normally <see cref="MemberId"/>; a group carried over from Family Lists or
+    /// Travel Vault keeps the identity this phone had there (its keys are pinned by the other members).
+    /// </summary>
+    public string MemberIdIn(string familyId) => _groupMembers.TryGetValue(familyId, out var id) ? id : MemberId;
+
+    /// <summary>Every member id this phone has, in any group.</summary>
+    public bool IsMe(string? memberId) => memberId is not null && (memberId == MemberId || _groupMembers.Values.Contains(memberId));
+
+    /// <summary>Set by sync for a group with its own identity (and cleared when the group goes).</summary>
+    public void UseGroupIdentity(string familyId, string? memberId)
+    {
+        if (memberId is null || memberId == MemberId)
+        {
+            _groupMembers.TryRemove(familyId, out _);
+        }
+        else
+        {
+            _groupMembers[familyId] = memberId;
+        }
+    }
+
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> _groupMembers = new();
+
+    public void Stamp(IVersioned record) => record.Touch(Versions, MemberIdIn(record.FamilyId), Now);
 }

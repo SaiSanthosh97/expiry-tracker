@@ -35,7 +35,7 @@ public sealed class TravelReminderService(VaultHost host, AppSettings settings)
                 var plan = ReminderPlanner.Plan(
                     await s.Documents.ListAsync(family.Id),
                     await s.Travelers.MapAsync(family.Id),
-                    s.Session.MemberId,
+                    s.Session.MemberIdIn(family.Id),
                     options,
                     s.Session.Now,
                     TimeZoneInfo.Local);

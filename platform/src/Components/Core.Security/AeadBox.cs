@@ -78,5 +78,9 @@ public static class AeadBox
 public static class KeyDerivation
 {
     public static byte[] Derive(ReadOnlySpan<byte> key, string purpose, int length = AeadBox.KeySize) =>
-        HKDF.DeriveKey(HashAlgorithmName.SHA256, key.ToArray(), length, salt: [], info: Encoding.UTF8.GetBytes("familylists/" + purpose));
+        Derive(key, purpose, SyncDialect.FamilyLists, length);
+
+    /// <summary>The same, with the labels of a group's dialect (Travel Vault's groups use their own).</summary>
+    public static byte[] Derive(ReadOnlySpan<byte> key, string purpose, SyncDialect dialect, int length = AeadBox.KeySize) =>
+        HKDF.DeriveKey(HashAlgorithmName.SHA256, key.ToArray(), length, salt: [], info: Encoding.UTF8.GetBytes(dialect.KdfPrefix + purpose));
 }

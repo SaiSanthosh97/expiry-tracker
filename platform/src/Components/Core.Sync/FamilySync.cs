@@ -76,8 +76,6 @@ public sealed partial class FamilySync : IVaultChangeHandler
     /// <summary>A group's data is being deleted from this phone (left or removed): delete its records too.</summary>
     public Func<string, CancellationToken, Task>? DeleteGroupRecords { get; set; }
 
-    private string Me => _session.MemberId;
-
     // ------------------------------------------------------------------ cycle
 
     /// <summary>
@@ -137,7 +135,7 @@ public sealed partial class FamilySync : IVaultChangeHandler
                 return SyncReport.Empty;
             }
 
-            var ctx = new Cycle(family, _relays.For(family.RelayServer));
+            var ctx = await CycleAsync(family, cancellationToken);
             var lastSync = await _settings.GetTimeAsync(Keys.LastSync(familyId), cancellationToken);
             var away = lastSync is null || _session.Now - lastSync > _options.AwayThreshold;
 
@@ -147,14 +145,14 @@ public sealed partial class FamilySync : IVaultChangeHandler
                 return ctx.Report();
             }
 
-            if (ctx.NeedsRotation && ctx.Family.IsAdmin(Me))
+            if (ctx.NeedsRotation && ctx.Family.IsAdmin(ctx.Self.MemberId))
             {
                 await Step(ctx, () => RotateAsync(ctx.Family, cancellationToken));
                 ctx.Family = await _families.GetAsync(familyId, cancellationToken) ?? ctx.Family;
                 ctx.Relay = _relays.For(ctx.Family.RelayServer);
             }
 
-            if (ctx.Family.IsAdmin(Me))
+            if (ctx.Family.IsAdmin(ctx.Self.MemberId))
             {
                 await Step(ctx, () => CheckRemoteJoinRequestsAsync(ctx.Family, cancellationToken));
             }
@@ -198,7 +196,7 @@ public sealed partial class FamilySync : IVaultChangeHandler
         {
             if (await _families.GetAsync(familyId, cancellationToken) is { } family && Admitted(family) && !await IsRemovedAsync(familyId, cancellationToken))
             {
-                var ctx = new Cycle(family, _relays.For(family.RelayServer));
+                var ctx = await CycleAsync(family, cancellationToken);
                 await Step(ctx, () => FlushOutboxAsync(ctx, cancellationToken));
             }
         }
@@ -254,19 +252,19 @@ public sealed partial class FamilySync : IVaultChangeHandler
 
     private async Task HandleMessageAsync(Cycle ctx, string topic, RelayMessage message, CancellationToken ct)
     {
-        var epoch = WireCodec.EpochOf(message.Text);
+        var epoch = WireCodec.EpochOf(message.Text, ctx.Self.Dialect);
         if (epoch is null || await KeyAsync(ctx.Family.Id, epoch.Value, ct) is not { } key)
         {
             return;
         }
 
-        if (WireCodec.Decode(message.Text, ctx.Family.Id, key) is not { } decoded)
+        if (WireCodec.Decode(message.Text, ctx.Family.Id, key, ctx.Self.Dialect) is not { } decoded)
         {
             return; // not ours, damaged, or tampered with: ignore silently
         }
 
         var (envelope, box, signature) = decoded;
-        if (envelope.From == Me)
+        if (envelope.From == ctx.Self.MemberId)
         {
             return;
         }
@@ -386,7 +384,7 @@ public sealed partial class FamilySync : IVaultChangeHandler
         var last = await _settings.GetTimeAsync(Keys.LastCheckIn(ctx.Family.Id), ct);
         if (last is null || _session.Now - last > _options.CheckInEvery)
         {
-            await PublishAsync(ctx, Kinds.CheckIn, new CheckInBody(_session.DisplayName), ct);
+            await PublishAsync(ctx, Kinds.CheckIn, new CheckInBody(ctx.Self.DisplayName), ct);
             await _settings.SetTimeAsync(Keys.LastCheckIn(ctx.Family.Id), _session.Now, ct);
         }
     }
@@ -401,6 +399,7 @@ public sealed partial class FamilySync : IVaultChangeHandler
             return;
         }
 
+        var self = await SelfAsync(family.Id, cancellationToken);
         string payload;
         HybridTimestamp version;
         IReadOnlyList<string> newFiles = [];
@@ -419,7 +418,7 @@ public sealed partial class FamilySync : IVaultChangeHandler
             return;
         }
 
-        var signed = SignedChange.Create(change.Type, change.RecordId, family.Id, version, Me, payload, _session.DeviceKeys);
+        var signed = SignedChange.Create(change.Type, change.RecordId, family.Id, version, self.MemberId, payload, self.Keys);
         await _store.SaveChangeAsync(signed, cancellationToken);
         await _store.EnqueueAsync(family.Id, "change", Json(signed), cancellationToken);
 
@@ -440,7 +439,7 @@ public sealed partial class FamilySync : IVaultChangeHandler
     {
         var key = await CurrentKeyAsync(ctx.Family, ct);
         var probe = (IReadOnlyList<SignedChange> batch) =>
-            WireCodec.Fits(Envelope.Create(ctx.Family.Id, Me, 9_999_999_999, HybridTimestamp.Zero, Kinds.Changes, new ChangesBody([.. batch], forRequest)), key, _session.DeviceKeys);
+            WireCodec.Fits(Envelope.Create(ctx.Family.Id, ctx.Self.MemberId, 9_999_999_999, HybridTimestamp.Zero, Kinds.Changes, new ChangesBody([.. batch], forRequest)), key, ctx.Self.Keys, ctx.Self.Dialect);
         foreach (var batch in WireCodec.Batch(changes, probe))
         {
             await PublishAsync(ctx, Kinds.Changes, new ChangesBody([.. batch], forRequest), ct);
@@ -449,7 +448,7 @@ public sealed partial class FamilySync : IVaultChangeHandler
 
     private async Task PublishAsync<T>(Cycle ctx, string kind, T body, CancellationToken ct, string? topic = null, byte[]? attachment = null)
     {
-        var text = await EncodeAsync(ctx.Family, kind, body, ct);
+        var text = await EncodeAsync(ctx.Self, ctx.Family, kind, body, ct);
         if (attachment is null)
         {
             await ctx.Relay.PublishAsync(topic ?? ctx.Family.RelayTopic, text, ct);
@@ -462,10 +461,10 @@ public sealed partial class FamilySync : IVaultChangeHandler
         ctx.Sent++;
     }
 
-    private async Task<string> EncodeAsync<T>(Family family, string kind, T body, CancellationToken ct, int? epoch = null, byte[]? key = null)
+    private async Task<string> EncodeAsync<T>(GroupSelf self, Family family, string kind, T body, CancellationToken ct, int? epoch = null, byte[]? key = null)
     {
-        var envelope = Envelope.Create(family.Id, Me, await NextSeqAsync(family.Id, ct), _session.Versions.Next(), kind, body);
-        return WireCodec.Encode(envelope, key ?? await CurrentKeyAsync(family, ct), epoch ?? family.KeyEpoch, _session.DeviceKeys);
+        var envelope = Envelope.Create(family.Id, self.MemberId, await NextSeqAsync(family.Id, ct), _session.Versions.Next(), kind, body);
+        return WireCodec.Encode(envelope, key ?? await CurrentKeyAsync(family, ct), epoch ?? family.KeyEpoch, self.Keys, self.Dialect);
     }
 
     private async Task<long> NextSeqAsync(string familyId, CancellationToken ct)
@@ -532,8 +531,11 @@ public sealed partial class FamilySync : IVaultChangeHandler
     internal static bool SafeId(string? id) => id is { Length: > 0 and <= 64 } && id.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_');
 
     /// <summary>State of one sync cycle for one group.</summary>
-    private sealed class Cycle(Family family, IRelay relay)
+    private sealed class Cycle(Family family, IRelay relay, GroupSelf self)
     {
+        /// <summary>This phone in the group: its member id, keys and the group's dialect.</summary>
+        public GroupSelf Self { get; } = self;
+
         public Family Family { get; set; } = family;
 
         public IRelay Relay { get; set; } = relay;

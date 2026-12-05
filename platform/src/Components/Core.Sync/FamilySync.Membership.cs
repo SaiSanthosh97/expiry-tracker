@@ -22,14 +22,16 @@ public enum JoinOutcome
 /// </summary>
 public sealed partial class FamilySync
 {
-    private const string JoinRequestPrefix = "flj1.";
-    private const string JoinApprovedPrefix = "flj1ok.";
-    private const string JoinRejectedPrefix = "flj1no.";
+    private static string JoinRequestPrefix(SyncDialect d) => d.JoinPrefix + ".";
+
+    private static string JoinApprovedPrefix(SyncDialect d) => d.JoinPrefix + "ok.";
+
+    private static string JoinRejectedPrefix(SyncDialect d) => d.JoinPrefix + "no.";
 
     /// <summary>Creates a group with this phone as admin, a new key and topic.</summary>
     public async Task<Family> CreateFamilyAsync(string name, string relayServer = Family.DefaultRelay, CancellationToken cancellationToken = default)
     {
-        var family = Family.Create(name, MeAsMember(), _session.Now, relayServer);
+        var family = Family.Create(name, MeAsMember(Own(SyncDialect.FamilyLists)), _session.Now, relayServer);
         await SaveKeyAsync(family.Id, family.KeyEpoch, AeadBox.NewKey(), cancellationToken);
         _session.Stamp(family);
         await _families.SaveAsync(family, cancellationToken);
@@ -41,10 +43,13 @@ public sealed partial class FamilySync
 
     public async Task<InPersonInvite> CreateInPersonInviteAsync(string familyId, CancellationToken cancellationToken = default)
     {
-        var family = await RequireAdminFamilyAsync(familyId, cancellationToken);
+        var (family, self) = await RequireAdminFamilyAsync(familyId, cancellationToken);
         var invite = new InPersonInvite(
             Ids.New(), InviteCodec.NewJoinSecret(), family.Id, family.Name, family.RelayServer, family.RelayTopic, family.KeyEpoch,
-            await CurrentKeyAsync(family, cancellationToken), Me, _session.DeviceKeys.Public.Signing, _session.Now + InviteCodec.InPersonLifetime);
+            await CurrentKeyAsync(family, cancellationToken), self.MemberId, self.Keys.Public.Signing, _session.Now + InviteCodec.InPersonLifetime)
+        {
+            Dialect = self.Dialect.Name,
+        };
         await AddStoredInviteAsync(family.Id, new StoredInvite(invite.InviteId, false, null, invite.JoinSecret, invite.ExpiresAt), cancellationToken);
         return invite;
     }
@@ -61,6 +66,7 @@ public sealed partial class FamilySync
             return existing;
         }
 
+        var self = Own(SyncDialect.Named(invite.Dialect));
         var provisional = new Family
         {
             Id = invite.FamilyId,
@@ -72,21 +78,22 @@ public sealed partial class FamilySync
             Members =
             [
                 new Member { MemberId = invite.InviterMemberId, DisplayName = "Admin", Role = MemberRole.Admin, SigningPublicKey = invite.InviterSigningKey, AgreementPublicKey = [] },
-                MeAsMember(),
+                MeAsMember(self),
             ],
         };
 
         await SaveKeyAsync(provisional.Id, provisional.KeyEpoch, invite.FamilyKey, cancellationToken);
+        await SetDialectAsync(provisional.Id, self.Dialect, cancellationToken);
         await _families.SaveAsync(provisional, cancellationToken); // version zero = not admitted yet
-        var card = MemberCard.Of(Me, _session.DisplayName, _session.DeviceKeys.Public);
-        var ctx = new Cycle(provisional, _relays.For(provisional.RelayServer));
+        var card = MemberCard.Of(self.MemberId, self.DisplayName, self.Keys.Public);
+        var ctx = new Cycle(provisional, _relays.For(provisional.RelayServer), self);
         await PublishAsync(ctx, Kinds.Join, new JoinBody(card, invite.InviteId, Proof(invite.JoinSecret, card)), cancellationToken);
         return provisional;
     }
 
     private async Task HandleJoinAsync(Cycle ctx, Envelope envelope, byte[] box, byte[] signature, CancellationToken ct)
     {
-        if (envelope.BodyAs<JoinBody>() is not { } body || body.Member.MemberId != envelope.From || !ctx.Family.IsAdmin(Me))
+        if (envelope.BodyAs<JoinBody>() is not { } body || body.Member.MemberId != envelope.From || !ctx.Family.IsAdmin(ctx.Self.MemberId))
         {
             return;
         }
@@ -104,7 +111,7 @@ public sealed partial class FamilySync
             return;
         }
 
-        await AdmitAsync(ctx.Family, body.Member, invite, ct);
+        await AdmitAsync(ctx.Self, ctx.Family, body.Member, invite, ct);
         ctx.Family = await _families.GetAsync(ctx.Family.Id, ct) ?? ctx.Family;
     }
 
@@ -112,10 +119,13 @@ public sealed partial class FamilySync
 
     public async Task<RemoteInvite> CreateRemoteInviteAsync(string familyId, TimeSpan? lifetime = null, CancellationToken cancellationToken = default)
     {
-        var family = await RequireAdminFamilyAsync(familyId, cancellationToken);
+        var (family, self) = await RequireAdminFamilyAsync(familyId, cancellationToken);
         var invite = new RemoteInvite(
             Ids.New(), family.Id, family.Name, family.RelayServer, Family.NewTopic(), InviteCodec.NewJoinSecret(),
-            Me, _session.DeviceKeys.Public.Signing, _session.DeviceKeys.Public.Agreement, _session.Now + (lifetime ?? InviteCodec.RemoteDefaultLifetime));
+            self.MemberId, self.Keys.Public.Signing, self.Keys.Public.Agreement, _session.Now + (lifetime ?? InviteCodec.RemoteDefaultLifetime))
+        {
+            Dialect = self.Dialect.Name,
+        };
         await AddStoredInviteAsync(family.Id, new StoredInvite(invite.InviteId, true, invite.JoinTopic, invite.JoinSecret, invite.ExpiresAt), cancellationToken);
         return invite;
     }
@@ -126,16 +136,17 @@ public sealed partial class FamilySync
     /// </summary>
     public async Task<string> RequestRemoteJoinAsync(RemoteInvite invite, CancellationToken cancellationToken = default)
     {
-        var card = MemberCard.Of(Me, _session.DisplayName, _session.DeviceKeys.Public);
+        var self = Own(SyncDialect.Named(invite.Dialect));
+        var card = MemberCard.Of(self.MemberId, self.DisplayName, self.Keys.Public);
         var request = new JoinRequest(invite.InviteId, card, Proof(invite.JoinSecret, card));
-        var sealedRequest = RecipientBox.Seal(invite.AdminAgreementKey, Encoding.UTF8.GetBytes(Json(request)), "join/" + invite.InviteId);
-        await _relays.For(invite.RelayServer).PublishAsync(invite.JoinTopic, JoinRequestPrefix + WireCodec.B64(sealedRequest), cancellationToken);
+        var sealedRequest = RecipientBox.Seal(invite.AdminAgreementKey, Encoding.UTF8.GetBytes(Json(request)), "join/" + invite.InviteId, self.Dialect);
+        await _relays.For(invite.RelayServer).PublishAsync(invite.JoinTopic, JoinRequestPrefix(self.Dialect) + WireCodec.B64(sealedRequest), cancellationToken);
 
         var outgoing = await _settings.GetJsonAsync<List<OutgoingJoin>>(Keys.OutgoingJoins, cancellationToken) ?? [];
         outgoing.RemoveAll(o => o.Invite.InviteId == invite.InviteId);
-        outgoing.Add(new OutgoingJoin(invite, _session.Now));
+        outgoing.Add(new OutgoingJoin(invite, _session.Now, self.Dialect.Name));
         await _settings.SetJsonAsync(Keys.OutgoingJoins, outgoing, cancellationToken);
-        return SafetyCode.Compute(new DevicePublicKeys(invite.AdminSigningKey, invite.AdminAgreementKey), _session.DeviceKeys.Public, invite.JoinSecret);
+        return SafetyCode.Compute(new DevicePublicKeys(invite.AdminSigningKey, invite.AdminAgreementKey), self.Keys.Public, invite.JoinSecret);
     }
 
     /// <summary>Admin side: reads join requests sent to this family's open remote invites.</summary>
@@ -147,13 +158,14 @@ public sealed partial class FamilySync
             return;
         }
 
+        var self = await SelfAsync(family.Id, ct);
         var relay = _relays.For(family.RelayServer);
         var pending = await PendingJoinsAsync(family.Id, ct);
         foreach (var invite in invites)
         {
             foreach (var message in await relay.FetchAsync(invite.JoinTopic!, null, ct))
             {
-                if (!message.Text.StartsWith(JoinRequestPrefix, StringComparison.Ordinal))
+                if (!message.Text.StartsWith(JoinRequestPrefix(self.Dialect), StringComparison.Ordinal))
                 {
                     continue;
                 }
@@ -161,7 +173,7 @@ public sealed partial class FamilySync
                 byte[]? opened;
                 try
                 {
-                    opened = _session.DeviceKeys.OpenSealed(WireCodec.FromB64(message.Text[JoinRequestPrefix.Length..]), "join/" + invite.InviteId);
+                    opened = self.Keys.OpenSealed(WireCodec.FromB64(message.Text[JoinRequestPrefix(self.Dialect).Length..]), "join/" + invite.InviteId, self.Dialect);
                 }
                 catch (FormatException)
                 {
@@ -175,7 +187,7 @@ public sealed partial class FamilySync
                     continue;
                 }
 
-                var code = SafetyCode.Compute(_session.DeviceKeys.Public, request.Member.Keys, invite.JoinSecret);
+                var code = SafetyCode.Compute(self.Keys.Public, request.Member.Keys, invite.JoinSecret);
                 pending.Add(new PendingJoin(invite.InviteId, request.Member, code, _session.Now));
                 Tell(family.Id, $"{request.Member.DisplayName} wants to join {family.Name}. Compare the code {code} before approving.");
             }
@@ -193,7 +205,7 @@ public sealed partial class FamilySync
     /// </summary>
     public async Task ApproveJoinAsync(string familyId, string memberId, CancellationToken cancellationToken = default)
     {
-        var family = await RequireAdminFamilyAsync(familyId, cancellationToken);
+        var (family, self) = await RequireAdminFamilyAsync(familyId, cancellationToken);
         var pending = await PendingJoinsAsync(familyId, cancellationToken);
         var join = pending.FirstOrDefault(p => p.Member.MemberId == memberId) ?? throw new InvalidOperationException("No such join request.");
         var invite = (await StoredInvitesAsync(familyId, cancellationToken)).FirstOrDefault(i => i.InviteId == join.InviteId)
@@ -208,17 +220,20 @@ public sealed partial class FamilySync
                 throw new InvalidOperationException("The invite was already used.");
             }
 
-            await AdmitAsync(family, join.Member, invite, cancellationToken);
+            await AdmitAsync(self, family, join.Member, invite, cancellationToken);
             family = (await _families.GetAsync(familyId, cancellationToken))!;
         }
 
         // The signed group record once (the joiner reads the group from it), compressed: an ntfy.sh message holds
         // at most ~3.8 KB of text, and a group's member list with everyone's keys is most of that.
         var familyChange = await _store.GetChangeAsync(FamilyType, family.Id, cancellationToken)
-            ?? SignedChange.Create(FamilyType, family.Id, family.Id, family.Version, Me, Json(family), _session.DeviceKeys);
-        var approval = new JoinApproval(family.KeyEpoch, Convert.ToBase64String(await CurrentKeyAsync(family, cancellationToken)), familyChange);
-        var box = RecipientBox.Seal(join.Member.Keys.Agreement, WireCodec.Gzip(Encoding.UTF8.GetBytes(Json(approval))), "join-ok/" + invite.InviteId);
-        await _relays.For(family.RelayServer).PublishAsync(invite.JoinTopic!, $"{JoinApprovedPrefix}{WireCodec.B64(box)}.{WireCodec.B64(_session.DeviceKeys.Sign(box))}", cancellationToken);
+            ?? SignedChange.Create(FamilyType, family.Id, family.Id, family.Version, self.MemberId, Json(family), self.Keys);
+        var key = Convert.ToBase64String(await CurrentKeyAsync(family, cancellationToken));
+        var content = self.Dialect.CompactJoinApproval
+            ? WireCodec.Gzip(Encoding.UTF8.GetBytes(Json(new JoinApproval(family.KeyEpoch, key, familyChange))))
+            : Encoding.UTF8.GetBytes(Json(new LegacyJoinApproval(Json(family), family.KeyEpoch, key, familyChange))); // Travel Vault's form
+        var box = RecipientBox.Seal(join.Member.Keys.Agreement, content, "join-ok/" + invite.InviteId, self.Dialect);
+        await _relays.For(family.RelayServer).PublishAsync(invite.JoinTopic!, $"{JoinApprovedPrefix(self.Dialect)}{WireCodec.B64(box)}.{WireCodec.B64(self.Keys.Sign(box))}", cancellationToken);
 
         pending.RemoveAll(p => p.Member.MemberId == memberId);
         await _settings.SetJsonAsync(Keys.PendingJoins(familyId), pending, cancellationToken);
@@ -227,7 +242,7 @@ public sealed partial class FamilySync
 
     public async Task RejectJoinAsync(string familyId, string memberId, CancellationToken cancellationToken = default)
     {
-        var family = await RequireAdminFamilyAsync(familyId, cancellationToken);
+        var (family, self) = await RequireAdminFamilyAsync(familyId, cancellationToken);
         var pending = await PendingJoinsAsync(familyId, cancellationToken);
         if (pending.FirstOrDefault(p => p.Member.MemberId == memberId) is not { } join)
         {
@@ -237,8 +252,8 @@ public sealed partial class FamilySync
         var invites = await StoredInvitesAsync(familyId, cancellationToken);
         if (invites.FirstOrDefault(i => i.InviteId == join.InviteId) is { JoinTopic: { } topic })
         {
-            var signature = _session.DeviceKeys.Sign(Encoding.UTF8.GetBytes($"reject|{join.InviteId}|{memberId}"));
-            await _relays.For(family.RelayServer).PublishAsync(topic, $"{JoinRejectedPrefix}{memberId}.{WireCodec.B64(signature)}", cancellationToken);
+            var signature = self.Keys.Sign(Encoding.UTF8.GetBytes($"reject|{join.InviteId}|{memberId}"));
+            await _relays.For(family.RelayServer).PublishAsync(topic, $"{JoinRejectedPrefix(self.Dialect)}{memberId}.{WireCodec.B64(signature)}", cancellationToken);
             await SetInvitesAsync(familyId, invites.Select(i => i.InviteId == join.InviteId ? i with { Used = true } : i).ToList(), cancellationToken);
         }
 
@@ -283,13 +298,14 @@ public sealed partial class FamilySync
     private async Task<JoinOutcome> CheckOneJoinAsync(OutgoingJoin join, CancellationToken ct)
     {
         var invite = join.Invite;
+        var self = Own(SyncDialect.Named(join.Dialect));
         foreach (var message in await _relays.For(invite.RelayServer).FetchAsync(invite.JoinTopic, null, ct))
         {
-            if (message.Text.StartsWith(JoinRejectedPrefix, StringComparison.Ordinal))
+            if (message.Text.StartsWith(JoinRejectedPrefix(self.Dialect), StringComparison.Ordinal))
             {
-                var parts = message.Text[JoinRejectedPrefix.Length..].Split('.');
-                if (parts.Length == 2 && parts[0] == Me
-                    && Signatures.Verify(invite.AdminSigningKey, Encoding.UTF8.GetBytes($"reject|{invite.InviteId}|{Me}"), WireCodec.FromB64(parts[1])))
+                var parts = message.Text[JoinRejectedPrefix(self.Dialect).Length..].Split('.');
+                if (parts.Length == 2 && parts[0] == self.MemberId
+                    && Signatures.Verify(invite.AdminSigningKey, Encoding.UTF8.GetBytes($"reject|{invite.InviteId}|{self.MemberId}"), WireCodec.FromB64(parts[1])))
                 {
                     return JoinOutcome.Rejected;
                 }
@@ -297,12 +313,12 @@ public sealed partial class FamilySync
                 continue;
             }
 
-            if (!message.Text.StartsWith(JoinApprovedPrefix, StringComparison.Ordinal))
+            if (!message.Text.StartsWith(JoinApprovedPrefix(self.Dialect), StringComparison.Ordinal))
             {
                 continue;
             }
 
-            var body = message.Text[JoinApprovedPrefix.Length..].Split('.');
+            var body = message.Text[JoinApprovedPrefix(self.Dialect).Length..].Split('.');
             if (body.Length != 2)
             {
                 continue;
@@ -313,8 +329,12 @@ public sealed partial class FamilySync
             {
                 var box = WireCodec.FromB64(body[0]);
                 approval = Signatures.Verify(invite.AdminSigningKey, box, WireCodec.FromB64(body[1]))
-                    && _session.DeviceKeys.OpenSealed(box, "join-ok/" + invite.InviteId) is { } opened
-                    ? FromJson<JoinApproval>(Encoding.UTF8.GetString(WireCodec.Gunzip(opened)))
+                    && self.Keys.OpenSealed(box, "join-ok/" + invite.InviteId, self.Dialect) is { } opened
+                    ? self.Dialect.CompactJoinApproval
+                        ? FromJson<JoinApproval>(Encoding.UTF8.GetString(WireCodec.Gunzip(opened)))
+                        : FromJson<LegacyJoinApproval>(Encoding.UTF8.GetString(opened)) is { FamilyChange: { } legacyChange } legacy
+                            ? new JoinApproval(legacy.Epoch, legacy.Key, legacyChange)
+                            : null
                     : null;
             }
             catch (Exception ex) when (ex is FormatException or InvalidDataException)
@@ -324,12 +344,13 @@ public sealed partial class FamilySync
 
             if (approval?.FamilyChange is not { } change
                 || FromJson<Family>(change.Payload) is not { } family
-                || family.Id != invite.FamilyId || change.Id != family.Id || !family.IsActiveMember(Me))
+                || family.Id != invite.FamilyId || change.Id != family.Id || !family.IsActiveMember(self.MemberId))
             {
                 continue;
             }
 
             await SaveKeyAsync(family.Id, approval.Epoch, Convert.FromBase64String(approval.Key), ct);
+            await SetDialectAsync(family.Id, self.Dialect, ct);
             await _families.SaveAsync(family, ct);
             await _store.SaveChangeAsync(change, ct);
 
@@ -346,8 +367,8 @@ public sealed partial class FamilySync
     /// <summary>Admin removes a member: new key + topic, sealed to each remaining member; the removed phone gets nothing new.</summary>
     public async Task RemoveMemberAsync(string familyId, string memberId, CancellationToken cancellationToken = default)
     {
-        var family = await RequireAdminFamilyAsync(familyId, cancellationToken);
-        family.RemoveMember(memberId, Me, _session.Now);
+        var (family, self) = await RequireAdminFamilyAsync(familyId, cancellationToken);
+        family.RemoveMember(memberId, self.MemberId, _session.Now);
         await RotateAsync(family, cancellationToken);
     }
 
@@ -358,28 +379,29 @@ public sealed partial class FamilySync
     /// </summary>
     private async Task RotateAsync(Family family, CancellationToken ct)
     {
+        var self = await SelfAsync(family.Id, ct);
         var oldTopic = family.RelayTopic;
         var oldEpoch = family.KeyEpoch;
         var oldKey = await CurrentKeyAsync(family, ct);
 
-        family.RotateKeys(Me);
+        family.RotateKeys(self.MemberId);
         var newKey = AeadBox.NewKey();
         await SaveKeyAsync(family.Id, family.KeyEpoch, newKey, ct);
         _session.Stamp(family);
         await _families.SaveAsync(family, ct);
 
-        var familyChange = SignedChange.Create(FamilyType, family.Id, family.Id, family.Version, Me, Json(family), _session.DeviceKeys);
+        var familyChange = SignedChange.Create(FamilyType, family.Id, family.Id, family.Version, self.MemberId, Json(family), self.Keys);
         await _store.SaveChangeAsync(familyChange, ct);
 
         var sealedKeys = family.ActiveMembers
-            .Where(m => m.MemberId != Me && m.AgreementPublicKey.Length > 0)
-            .ToDictionary(m => m.MemberId, m => Convert.ToBase64String(RecipientBox.Seal(m.AgreementPublicKey, newKey, RekeyLabel(family.Id, family.KeyEpoch))));
+            .Where(m => m.MemberId != self.MemberId && m.AgreementPublicKey.Length > 0)
+            .ToDictionary(m => m.MemberId, m => Convert.ToBase64String(RecipientBox.Seal(m.AgreementPublicKey, newKey, RekeyLabel(family.Id, family.KeyEpoch), self.Dialect)));
         // Each announcement carries the signed group record and as many members' sealed keys as fit in one relay
         // message; a big group gets several. A phone acts on the one holding its key and ignores the rest.
         var relay = _relays.For(family.RelayServer);
-        foreach (var keys in SplitRekeyKeys(family, familyChange, sealedKeys, oldKey))
+        foreach (var keys in SplitRekeyKeys(self, family, familyChange, sealedKeys, oldKey))
         {
-            var announcement = await EncodeAsync(family, Kinds.Rekey, new RekeyBody(family.KeyEpoch, family.RelayTopic, keys, familyChange), ct, oldEpoch, oldKey);
+            var announcement = await EncodeAsync(self, family, Kinds.Rekey, new RekeyBody(family.KeyEpoch, family.RelayTopic, keys, familyChange), ct, oldEpoch, oldKey);
             await relay.PublishAsync(oldTopic, announcement, ct);
         }
 
@@ -387,12 +409,13 @@ public sealed partial class FamilySync
         await _events.PublishAsync(new VaultChange(family.Id, FamilyType, family.Id, FromSync: true), ct);
     }
 
-    private List<Dictionary<string, string>> SplitRekeyKeys(Family family, SignedChange familyChange, Dictionary<string, string> sealedKeys, byte[] oldKey)
+    private static List<Dictionary<string, string>> SplitRekeyKeys(GroupSelf self, Family family, SignedChange familyChange, Dictionary<string, string> sealedKeys, byte[] oldKey)
     {
         bool Fits(Dictionary<string, string> keys) => WireCodec.Fits(
-            Envelope.Create(family.Id, Me, 9_999_999_999, HybridTimestamp.Zero, Kinds.Rekey, new RekeyBody(family.KeyEpoch, family.RelayTopic, keys, familyChange)),
+            Envelope.Create(family.Id, self.MemberId, 9_999_999_999, HybridTimestamp.Zero, Kinds.Rekey, new RekeyBody(family.KeyEpoch, family.RelayTopic, keys, familyChange)),
             oldKey,
-            _session.DeviceKeys);
+            self.Keys,
+            self.Dialect);
 
         var parts = new List<Dictionary<string, string>>();
         var current = new Dictionary<string, string>();
@@ -418,8 +441,8 @@ public sealed partial class FamilySync
             return;
         }
 
-        if (rekey.Keys.TryGetValue(Me, out var sealedKey)
-            && _session.DeviceKeys.OpenSealed(Convert.FromBase64String(sealedKey), RekeyLabel(ctx.Family.Id, rekey.Epoch)) is { } newKey)
+        if (rekey.Keys.TryGetValue(ctx.Self.MemberId, out var sealedKey)
+            && ctx.Self.Keys.OpenSealed(Convert.FromBase64String(sealedKey), RekeyLabel(ctx.Family.Id, rekey.Epoch), ctx.Self.Dialect) is { } newKey)
         {
             await SaveKeyAsync(ctx.Family.Id, rekey.Epoch, newKey, ct);
             await ApplyChangeAsync(ctx, rekey.Family, ct);
@@ -428,7 +451,7 @@ public sealed partial class FamilySync
         }
 
         // No key for us: if the signed family record shows us removed, say so and stop syncing this family.
-        if (FromJson<Family>(rekey.Family.Payload) is { } family && family.Id == ctx.Family.Id && family.Find(Me) is { IsActive: false })
+        if (FromJson<Family>(rekey.Family.Payload) is { } family && family.Id == ctx.Family.Id && family.Find(ctx.Self.MemberId) is { IsActive: false })
         {
             await MarkRemovedAsync(family, ct);
         }
@@ -440,10 +463,11 @@ public sealed partial class FamilySync
         var family = await _families.GetAsync(familyId, cancellationToken) ?? throw new InvalidOperationException("Not a member of this group.");
         if (Admitted(family) && family.ActiveMembers.Count() > 1 && !await IsRemovedAsync(familyId, cancellationToken))
         {
-            family.RemoveMember(Me, Me, _session.Now); // throws if this is the last admin
+            var self = await SelfAsync(familyId, cancellationToken);
+            family.RemoveMember(self.MemberId, self.MemberId, _session.Now); // throws if this is the last admin
             _session.Stamp(family);
-            var change = SignedChange.Create(FamilyType, family.Id, family.Id, family.Version, Me, Json(family), _session.DeviceKeys);
-            var ctx = new Cycle(family, _relays.For(family.RelayServer));
+            var change = SignedChange.Create(FamilyType, family.Id, family.Id, family.Version, self.MemberId, Json(family), self.Keys);
+            var ctx = new Cycle(family, _relays.For(family.RelayServer), self);
             await PublishAsync(ctx, Kinds.Changes, new ChangesBody([change]), cancellationToken);
         }
 
@@ -454,6 +478,7 @@ public sealed partial class FamilySync
     public async Task DeleteFamilyDataAsync(string familyId, CancellationToken cancellationToken = default)
     {
         await _families.DeleteEverythingAsync(familyId, cancellationToken);
+        ForgetSelf(familyId);
         await _store.DeleteFamilyAsync(familyId, cancellationToken);
         DeleteIncoming(familyId);
         if (DeleteGroupRecords is { } deleteRecords)
@@ -466,7 +491,7 @@ public sealed partial class FamilySync
 
     // ------------------------------------------------------------------ helpers
 
-    private async Task AdmitAsync(Family family, MemberCard card, StoredInvite invite, CancellationToken ct)
+    private async Task AdmitAsync(GroupSelf self, Family family, MemberCard card, StoredInvite invite, CancellationToken ct)
     {
         var keys = card.Keys;
         var added = family.AddMember(
@@ -478,7 +503,7 @@ public sealed partial class FamilySync
                 AgreementPublicKey = keys.Agreement,
                 JoinedAt = _session.Now,
             },
-            Me);
+            self.MemberId);
 
         var invites = await StoredInvitesAsync(family.Id, ct);
         await SetInvitesAsync(family.Id, invites.Select(i => i.InviteId == invite.InviteId ? i with { Used = true } : i).ToList(), ct);
@@ -493,18 +518,19 @@ public sealed partial class FamilySync
         Tell(family.Id, $"{card.DisplayName} joined {family.Name}");
     }
 
-    private async Task<Family> RequireAdminFamilyAsync(string familyId, CancellationToken ct)
+    private async Task<(Family Family, GroupSelf Self)> RequireAdminFamilyAsync(string familyId, CancellationToken ct)
     {
         var family = await _families.GetAsync(familyId, ct) ?? throw new InvalidOperationException("Not a member of this group.");
-        return family.IsAdmin(Me) ? family : throw new FamilyRuleException("Only a group admin can do this.");
+        var self = await SelfAsync(familyId, ct);
+        return family.IsAdmin(self.MemberId) ? (family, self) : throw new FamilyRuleException("Only a group admin can do this.");
     }
 
-    private Member MeAsMember() => new()
+    private Member MeAsMember(GroupSelf self) => new()
     {
-        MemberId = Me,
-        DisplayName = _session.DisplayName,
-        SigningPublicKey = _session.DeviceKeys.Public.Signing,
-        AgreementPublicKey = _session.DeviceKeys.Public.Agreement,
+        MemberId = self.MemberId,
+        DisplayName = self.DisplayName,
+        SigningPublicKey = self.Keys.Public.Signing,
+        AgreementPublicKey = self.Keys.Public.Agreement,
         JoinedAt = _session.Now,
     };
 
@@ -538,4 +564,7 @@ public sealed partial class FamilySync
 
     /// <summary>Sent to an approved joiner, sealed to its device and gzipped. The group is read from the signed change.</summary>
     private sealed record JoinApproval(int Epoch, string Key, SignedChange FamilyChange);
+
+    /// <summary>Travel Vault's approval (not compressed, and the group also as plain JSON).</summary>
+    private sealed record LegacyJoinApproval(string Family, int Epoch, string Key, SignedChange? FamilyChange);
 }

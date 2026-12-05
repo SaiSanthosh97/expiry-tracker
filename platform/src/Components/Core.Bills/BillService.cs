@@ -64,7 +64,7 @@ public sealed class BillService(
             var photoId = Ids.New();
             var key = await photos.WriteAsync(bill.FamilyId, photoId, photo, ct);
             await photoKeys.SaveAsync(photoId, bill.FamilyId, session.KeyRing.Protect(key, PhotoLabel(photoId)), session.Now, ct);
-            (bill.PhotoId, bill.PhotoOn) = (photoId, session.MemberId);
+            (bill.PhotoId, bill.PhotoOn) = (photoId, session.MemberIdIn(bill.FamilyId));
         }
 
         session.Stamp(bill);
@@ -204,7 +204,7 @@ public sealed class BillService(
             await bills.SaveLineAsync(line, ct);
         }
 
-        if (bill.PhotoId is { } photoId && bill.PhotoOn == session.MemberId)
+        if (bill.PhotoId is { } photoId && bill.PhotoOn == session.MemberIdIn(bill.FamilyId))
         {
             photos.Delete(bill.FamilyId, photoId);
             await photoKeys.DeleteAsync(photoId, ct);

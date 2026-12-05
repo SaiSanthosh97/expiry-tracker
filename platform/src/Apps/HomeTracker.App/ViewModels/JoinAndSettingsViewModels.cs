@@ -42,7 +42,7 @@ public sealed partial class JoinViewModel(VaultHost host, AppSettings settings, 
             using var buffer = new MemoryStream();
             await stream.CopyToAsync(buffer);
             var codes = await host.Services.BarcodeScanner.ScanAsync(buffer.ToArray());
-            var text = codes.Select(c => c.Value).FirstOrDefault(v => v.StartsWith("fl1:", StringComparison.Ordinal));
+            var text = codes.Select(c => c.Value).FirstOrDefault(v => v.StartsWith("fl1:", StringComparison.Ordinal) || v.StartsWith("tv1:", StringComparison.Ordinal));
             if (text is null)
             {
                 await dialogs.AlertAsync("Join a group", "No group invite was found in that photo. Hold the phone steady, close to the code, in good light.");
@@ -61,7 +61,7 @@ public sealed partial class JoinViewModel(VaultHost host, AppSettings settings, 
     private async Task PasteAsync()
     {
         var text = await Clipboard.Default.GetTextAsync();
-        if (string.IsNullOrWhiteSpace(text) || !text.Contains("fl1:", StringComparison.Ordinal))
+        if (string.IsNullOrWhiteSpace(text) || !text.Contains("fl1:", StringComparison.Ordinal) && !text.Contains("tv1:", StringComparison.Ordinal))
         {
             text = await dialogs.PromptAsync("Join a group", "Paste the whole invite message here.", maxLength: 4000);
         }

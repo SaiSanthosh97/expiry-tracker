@@ -53,7 +53,7 @@ public sealed class DeviceKeyPair : IDisposable
         _signing.SignData(data, HashAlgorithmName.SHA256, DSASignatureFormat.IeeeP1363FixedFieldConcatenation);
 
     /// <summary>Opens a <see cref="RecipientBox"/> addressed to this device.</summary>
-    public byte[]? OpenSealed(ReadOnlySpan<byte> box, string label) => RecipientBox.Open(_agreement, box, label);
+    public byte[]? OpenSealed(ReadOnlySpan<byte> box, string label, SyncDialect? dialect = null) => RecipientBox.Open(_agreement, box, label, dialect);
 
     public void Dispose()
     {
@@ -94,13 +94,13 @@ public static class Signatures
 /// </summary>
 public static class RecipientBox
 {
-    public static byte[] Seal(byte[] recipientAgreementPublicKey, ReadOnlySpan<byte> plaintext, string label)
+    public static byte[] Seal(byte[] recipientAgreementPublicKey, ReadOnlySpan<byte> plaintext, string label, SyncDialect? dialect = null)
     {
         using var recipient = ECDiffieHellman.Create();
         recipient.ImportSubjectPublicKeyInfo(recipientAgreementPublicKey, out _);
         using var ephemeral = ECDiffieHellman.Create(ECCurve.NamedCurves.nistP256);
         var ephemeralPublic = ephemeral.ExportSubjectPublicKeyInfo();
-        var key = SharedKey(ephemeral, recipient.PublicKey, ephemeralPublic, recipientAgreementPublicKey);
+        var key = SharedKey(ephemeral, recipient.PublicKey, ephemeralPublic, recipientAgreementPublicKey, dialect ?? SyncDialect.FamilyLists);
         try
         {
             var box = AeadBox.Seal(key, plaintext, "recipient/" + label);
@@ -117,7 +117,7 @@ public static class RecipientBox
         }
     }
 
-    internal static byte[]? Open(ECDiffieHellman recipient, ReadOnlySpan<byte> sealedData, string label)
+    internal static byte[]? Open(ECDiffieHellman recipient, ReadOnlySpan<byte> sealedData, string label, SyncDialect? dialect = null)
     {
         if (sealedData.Length < 2)
         {
@@ -135,7 +135,7 @@ public static class RecipientBox
         {
             using var ephemeral = ECDiffieHellman.Create();
             ephemeral.ImportSubjectPublicKeyInfo(ephemeralPublic, out _);
-            var key = SharedKey(recipient, ephemeral.PublicKey, ephemeralPublic, recipient.ExportSubjectPublicKeyInfo());
+            var key = SharedKey(recipient, ephemeral.PublicKey, ephemeralPublic, recipient.ExportSubjectPublicKeyInfo(), dialect ?? SyncDialect.FamilyLists);
             try
             {
                 return AeadBox.Open(key, sealedData[(2 + length)..], "recipient/" + label);
@@ -151,13 +151,13 @@ public static class RecipientBox
         }
     }
 
-    private static byte[] SharedKey(ECDiffieHellman own, ECDiffieHellmanPublicKey other, byte[] ephemeralPublic, byte[] recipientPublic)
+    private static byte[] SharedKey(ECDiffieHellman own, ECDiffieHellmanPublicKey other, byte[] ephemeralPublic, byte[] recipientPublic, SyncDialect dialect)
     {
         var secret = own.DeriveRawSecretAgreement(other);
         try
         {
             // Bind both public keys into the derived key (prevents key-substitution tricks).
-            var info = Encoding.UTF8.GetBytes("familylists/recipient-box");
+            var info = Encoding.UTF8.GetBytes(dialect.KdfPrefix + "recipient-box");
             var salt = SHA256.HashData([.. ephemeralPublic, .. recipientPublic]);
             return HKDF.DeriveKey(HashAlgorithmName.SHA256, secret, AeadBox.KeySize, salt, info);
         }

@@ -20,7 +20,12 @@ public sealed record InPersonInvite(
     byte[] FamilyKey,
     string InviterMemberId,
     byte[] InviterSigningKey,
-    DateTimeOffset ExpiresAt);
+    DateTimeOffset ExpiresAt)
+{
+    /// <summary>The group's sync dialect ("fl" or "tv"), from the invite's prefix; not part of the invite text.</summary>
+    [JsonIgnore]
+    public string Dialect { get; init; } = InviteCodec.FamilyLists;
+}
 
 /// <summary>
 /// Remote invite, sent as text (WhatsApp, SMS). Contains NO family key — only how to reach the admin and a
@@ -37,16 +42,26 @@ public sealed record RemoteInvite(
     string AdminMemberId,
     byte[] AdminSigningKey,
     byte[] AdminAgreementKey,
-    DateTimeOffset ExpiresAt);
+    DateTimeOffset ExpiresAt)
+{
+    /// <summary>The group's sync dialect ("fl" or "tv"), from the invite's prefix; not part of the invite text.</summary>
+    [JsonIgnore]
+    public string Dialect { get; init; } = InviteCodec.FamilyLists;
+}
 
 /// <summary>
-/// Turns invites into short text/QR payloads and back. Format: <c>tv1:q:</c> or <c>tv1:r:</c> + base64url(JSON).
-/// The prefix lets the app recognise an invite pasted from anywhere, and the version allows future formats.
+/// Turns invites into short text/QR payloads and back. Format: <c>fl1:q:</c> or <c>fl1:r:</c> + base64url(JSON);
+/// a group carried over from Travel Vault keeps Travel Vault's <c>tv1:</c>, so its phones that haven't moved yet can
+/// still read the invite. The prefix lets the app recognise an invite pasted from anywhere.
 /// </summary>
 public static class InviteCodec
 {
-    private const string InPersonPrefix = "fl1:q:";
-    private const string RemotePrefix = "fl1:r:";
+    public const string FamilyLists = "fl";
+    public const string TravelVault = "tv";
+
+    private static string InPersonPrefix(string dialect) => dialect + "1:q:";
+
+    private static string RemotePrefix(string dialect) => dialect + "1:r:";
 
     public static readonly TimeSpan InPersonLifetime = TimeSpan.FromMinutes(15);
     public static readonly TimeSpan RemoteDefaultLifetime = TimeSpan.FromHours(24);
@@ -56,9 +71,9 @@ public static class InviteCodec
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
     };
 
-    public static string Encode(InPersonInvite invite) => InPersonPrefix + Base64Url(JsonSerializer.SerializeToUtf8Bytes(invite, Json));
+    public static string Encode(InPersonInvite invite) => InPersonPrefix(invite.Dialect) + Base64Url(JsonSerializer.SerializeToUtf8Bytes(invite, Json));
 
-    public static string Encode(RemoteInvite invite) => RemotePrefix + Base64Url(JsonSerializer.SerializeToUtf8Bytes(invite, Json));
+    public static string Encode(RemoteInvite invite) => RemotePrefix(invite.Dialect) + Base64Url(JsonSerializer.SerializeToUtf8Bytes(invite, Json));
 
     /// <summary>A friendly message to paste into WhatsApp, with the code on its own line.</summary>
     public static string ShareText(RemoteInvite invite) =>
@@ -81,18 +96,21 @@ public static class InviteCodec
         {
             try
             {
-                if (word.StartsWith(InPersonPrefix, StringComparison.Ordinal))
+                foreach (var dialect in (string[])[FamilyLists, TravelVault])
                 {
-                    var invite = JsonSerializer.Deserialize<InPersonInvite>(FromBase64Url(word[InPersonPrefix.Length..]), Json);
-                    problem = invite is null ? "empty" : invite.ExpiresAt <= now ? $"expired at {invite.ExpiresAt:O} (now {now:O})" : !Valid(invite) ? "fields missing or wrong" : null;
-                    return problem is null ? invite : null;
-                }
+                    if (word.StartsWith(InPersonPrefix(dialect), StringComparison.Ordinal))
+                    {
+                        var invite = JsonSerializer.Deserialize<InPersonInvite>(FromBase64Url(word[InPersonPrefix(dialect).Length..]), Json);
+                        problem = invite is null ? "empty" : invite.ExpiresAt <= now ? $"expired at {invite.ExpiresAt:O} (now {now:O})" : !Valid(invite) ? "fields missing or wrong" : null;
+                        return problem is null ? invite! with { Dialect = dialect } : null;
+                    }
 
-                if (word.StartsWith(RemotePrefix, StringComparison.Ordinal))
-                {
-                    var invite = JsonSerializer.Deserialize<RemoteInvite>(FromBase64Url(word[RemotePrefix.Length..]), Json);
-                    problem = invite is null ? "empty" : invite.ExpiresAt <= now ? $"expired at {invite.ExpiresAt:O} (now {now:O})" : !Valid(invite) ? "fields missing or wrong" : null;
-                    return problem is null ? invite : null;
+                    if (word.StartsWith(RemotePrefix(dialect), StringComparison.Ordinal))
+                    {
+                        var invite = JsonSerializer.Deserialize<RemoteInvite>(FromBase64Url(word[RemotePrefix(dialect).Length..]), Json);
+                        problem = invite is null ? "empty" : invite.ExpiresAt <= now ? $"expired at {invite.ExpiresAt:O} (now {now:O})" : !Valid(invite) ? "fields missing or wrong" : null;
+                        return problem is null ? invite! with { Dialect = dialect } : null;
+                    }
                 }
             }
             catch (Exception ex) when (ex is JsonException or FormatException or InvalidOperationException or NotSupportedException)

@@ -172,7 +172,7 @@ public sealed class ImportService(
             MediaType = draft.MediaType,
             OriginalName = draft.FileName ?? "document" + MediaTypes.Extension(draft.MediaType),
             AddedAt = session.Now,
-            AddedBy = session.MemberId,
+            AddedBy = session.MemberIdIn(familyId),
         };
         var fileKey = await files.WriteAsync(familyId, file.Id, draft.Content, cancellationToken);
         await fileKeys.SaveAsync(file.Id, familyId, session.KeyRing.Protect(fileKey, "file/" + file.Id), session.Now, cancellationToken);
@@ -205,7 +205,7 @@ public sealed class ImportService(
 
     private TravelDocument ToDocument(string familyId, ParsedDocument parsed)
     {
-        var doc = TravelDocument.Create(familyId, parsed.Type, session.MemberId, session.Now);
+        var doc = TravelDocument.Create(familyId, parsed.Type, session.MemberIdIn(familyId), session.Now);
         doc.Provider = parsed.Provider;
         doc.Pnr = BookingCodes.Normalize(parsed.Pnr);
         doc.BookingReference = BookingCodes.Normalize(parsed.BookingReference) ?? parsed.BookingReference;

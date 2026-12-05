@@ -50,7 +50,7 @@ public sealed class MedicineService(VaultSession session, IMedicineRepository re
     /// <summary>Medicines that ring on this phone, in every group: set to this phone, or to no phone in particular.</summary>
     public async Task<IReadOnlyList<Medicine>> MineAsync(CancellationToken ct = default) =>
         (await repo.MedicinesAsync(null, includeDeleted: false, ct))
-            .Where(m => m.ReminderMemberId is null || m.ReminderMemberId == session.MemberId)
+            .Where(m => m.ReminderMemberId is null || m.ReminderMemberId == session.MemberIdIn(m.FamilyId))
             .ToList();
 
     /// <summary>Dose records from the last few days, every group (enough for "today" and late-night doses).</summary>

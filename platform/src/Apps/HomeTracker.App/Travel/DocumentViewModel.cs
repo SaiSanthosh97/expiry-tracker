@@ -133,7 +133,7 @@ public sealed partial class DocumentViewModel(VaultHost host, FileActions files,
         TypeText = Display.TypeName(doc.Type) + (doc.Provider is null ? "" : " · " + doc.Provider);
         TravelersText = Display.Travelers(doc, travelers);
         IsPrivate = doc.Visibility == Visibility.Private;
-        CanMakePrivate = doc.OwnerMemberId == s.Session.MemberId;
+        CanMakePrivate = doc.OwnerMemberId == s.Session.MemberIdIn(doc.FamilyId);
         CanShowBarcode = doc.Type is DocumentType.BoardingPass or DocumentType.Event or DocumentType.Train or DocumentType.Bus or DocumentType.Flight;
         Activity.SetSecure(IsPrivate || doc.Type is DocumentType.Passport or DocumentType.Visa);
 

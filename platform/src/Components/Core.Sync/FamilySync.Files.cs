@@ -22,7 +22,7 @@ public sealed partial class FamilySync : IFileRequester
             return;
         }
 
-        var ctx = new Cycle(family, _relays.For(family.RelayServer));
+        var ctx = await CycleAsync(family, cancellationToken);
         await PublishAsync(ctx, Kinds.FileRequest, new FileRequestBody([fileId]), cancellationToken);
         await _settings.SetTimeAsync(Keys.FileRequested(fileId), _session.Now, cancellationToken);
     }
@@ -81,7 +81,7 @@ public sealed partial class FamilySync : IFileRequester
         }
 
         var groupKey = await CurrentKeyAsync(ctx.Family, ct);
-        var fileKey = FileKey(groupKey, fileId);
+        var fileKey = FileKey(groupKey, fileId, ctx.Self.Dialect);
         var sha = Convert.ToHexStringLower(FileVault.Sha256(content));
         var count = Math.Max(1, (int)Math.Ceiling(content.Length / (double)_options.ChunkSize));
         for (var i = 0; i < count; i++)
@@ -146,7 +146,7 @@ public sealed partial class FamilySync : IFileRequester
             var epoch = int.Parse(Path.GetFileName(parts[i]).Split('.')[2], System.Globalization.CultureInfo.InvariantCulture);
             var groupKey = await KeyAsync(ctx.Family.Id, epoch, ct);
             var box = await File.ReadAllBytesAsync(parts[i], ct);
-            if (groupKey is null || AeadBox.Open(FileKey(groupKey, chunk.File), box, ChunkLabel(ctx.Family.Id, chunk.File, i, chunk.Count)) is not { } plain)
+            if (groupKey is null || AeadBox.Open(FileKey(groupKey, chunk.File, ctx.Self.Dialect), box, ChunkLabel(ctx.Family.Id, chunk.File, i, chunk.Count)) is not { } plain)
             {
                 Directory.Delete(folder, recursive: true); // tampered or wrong: discard and ask again later
                 return;
@@ -214,7 +214,7 @@ public sealed partial class FamilySync : IFileRequester
         }
     }
 
-    private static byte[] FileKey(byte[] groupKey, string fileId) => KeyDerivation.Derive(groupKey, "file/" + fileId);
+    private static byte[] FileKey(byte[] groupKey, string fileId, SyncDialect dialect) => KeyDerivation.Derive(groupKey, "file/" + fileId, dialect);
 
     private static string ChunkLabel(string familyId, string fileId, int index, int count) => $"chunk/{familyId}/{fileId}/{index}/{count}";
 }
