@@ -59,7 +59,6 @@ public sealed class UseItBeforeSyncTests : IDisposable
         AddedDate = today,
         PrintedExpiry = today.AddDays(2),
         Barcode = "8901030865084",
-        PhotoPath = "asha-photo.jpg",
     };
 
     private static Medicine Amlodipine(string groupId, string? ringsOn) => new()
@@ -75,25 +74,64 @@ public sealed class UseItBeforeSyncTests : IDisposable
     };
 
     [Fact]
-    public async Task An_item_reaches_the_group_and_closing_it_comes_back()
+    public async Task An_item_and_its_photo_reach_the_group_and_closing_it_comes_back()
     {
         var (asha, ravi, group) = await GroupOfTwoAsync();
-        var item = await asha.Items.SaveAsync(Ketchup(group.Id, asha.Items.Today));
+        byte[] jpeg = [0xFF, 0xD8, 1, 2, 3, 4, 5, 0xFF, 0xD9];
+        var photoId = await asha.Photos.KeepAsync(group.Id, jpeg);
+        var item = await asha.Items.SaveAsync(Ketchup(group.Id, asha.Items.Today) with { PhotoId = photoId, PhotoSize = jpeg.Length });
         await Rounds(asha, ravi);
 
         var onRavi = Assert.Single(await ravi.Items.OpenAsync(group.Id));
         Assert.Equal("Tomato ketchup", onRavi.Item.Name);
         Assert.Equal("Asha", onRavi.Item.AddedBy);
         Assert.Equal(ExpiryState.UseSoon, onRavi.Status.State);
-        Assert.Null(onRavi.Item.PhotoPath); // a file on Asha's phone means nothing on Ravi's
+        Assert.Equal(jpeg, await ravi.Photos.ReadAsync(onRavi.Item));
         Assert.Equal(item.Id, (await ravi.Items.LastWithBarcodeAsync(group.Id, "8901030865084"))?.Id);
 
         await ravi.Items.CloseAsync(item.Id, ClosedReason.UsedUp);
         await Rounds(asha, ravi);
 
         Assert.Empty(await asha.Items.OpenAsync(group.Id));
-        Assert.Equal("asha-photo.jpg", (await asha.ItemRepo.GetAsync(item.Id))!.PhotoPath); // Asha keeps her own photo
         Assert.Empty(asha.Failures.Concat(ravi.Failures));
+    }
+
+    [Fact]
+    public async Task A_phone_that_missed_the_photo_asks_for_it_again()
+    {
+        var (asha, ravi, group) = await GroupOfTwoAsync();
+        byte[] jpeg = [0xFF, 0xD8, 9, 8, 7, 0xFF, 0xD9];
+        await asha.Items.SaveAsync(Ketchup(group.Id, asha.Items.Today) with { PhotoId = await asha.Photos.KeepAsync(group.Id, jpeg), PhotoSize = jpeg.Length });
+        await asha.SyncAsync();
+        _clock.Advance(TimeSpan.FromHours(13)); // the relay forgot the photo before Ravi's phone came online
+        await Rounds(asha, ravi);
+        _clock.Advance(TimeSpan.FromHours(1));
+        await Rounds(asha, ravi);
+
+        var onRavi = Assert.Single(await ravi.Items.OpenAsync(group.Id));
+        Assert.Equal(jpeg, await ravi.Photos.ReadAsync(onRavi.Item));
+    }
+
+    [Fact]
+    public async Task Clean_up_removes_unused_item_photos_but_never_another_sections_files()
+    {
+        var (asha, _, group) = await GroupOfTwoAsync();
+        var kept = await asha.Items.SaveAsync(Ketchup(group.Id, asha.Items.Today) with { PhotoId = await asha.Photos.KeepAsync(group.Id, [1, 2]), PhotoSize = 2 });
+        var abandoned = await asha.Photos.KeepAsync(group.Id, [3, 4]); // taken on the Add screen, never saved
+        var thrown = await asha.Items.SaveAsync(Ketchup(group.Id, asha.Items.Today) with { PhotoId = await asha.Photos.KeepAsync(group.Id, [5, 6]), PhotoSize = 2 });
+        await asha.Items.CloseAsync(thrown.Id, ClosedReason.ThrownAway);
+
+        // A bill photo's key in the same table (another label).
+        var billPhoto = Ids.New();
+        await asha.FileKeys.SaveAsync(billPhoto, group.Id, asha.Session.KeyRing.Protect([7, 7], "photo/" + billPhoto), _clock.UtcNow);
+
+        _clock.Advance(TimeSpan.FromMinutes(10));
+        await asha.Photos.CleanUpAsync(group.Id, keepClosedFor: TimeSpan.FromMinutes(5));
+
+        Assert.NotNull(await asha.Photos.ReadAsync(kept));
+        Assert.False(await asha.Photos.HasAsync(abandoned));
+        Assert.False(await asha.Photos.HasAsync(thrown.PhotoId!));
+        Assert.NotNull(await asha.FileKeys.GetAsync(billPhoto));
     }
 
     [Fact]

@@ -30,9 +30,12 @@ internal sealed class Phone : IDisposable
         Events.HandlerFailed += ex => throw new InvalidOperationException("Handler failed", ex);
         Items = new ItemService(Session, ItemRepo, new ItemEvaluator(new ShelfLifeCatalog()), Events);
         Medicines = new MedicineService(Session, MedicineRepo, Events);
+        FileKeys = new SqliteFileKeyStore(Database);
+        Files = new FileVault(Path.Combine(_folder, "files"));
+        Photos = new ItemPhotos(Session, ItemRepo, Files, FileKeys);
         Sync = new FamilySync(
-            Session, Families, [.. ItemSync.Handlers(ItemRepo), .. MedicineSync.Handlers(MedicineRepo)],
-            new SqliteSyncStore(Database), new SqliteSettings(Database), relay, Events);
+            Session, Families, [.. ItemSync.Handlers(ItemRepo, Photos), .. MedicineSync.Handlers(MedicineRepo)],
+            new SqliteSyncStore(Database), new SqliteSettings(Database), relay, Events, files: [Photos], incomingFolder: Path.Combine(_folder, "incoming"));
         Events.Add(Sync);
         Sync.Failed += ex => Failures.Add(ex);
     }
@@ -50,6 +53,12 @@ internal sealed class Phone : IDisposable
     public VaultEvents Events { get; }
 
     public ItemService Items { get; }
+
+    public SqliteFileKeyStore FileKeys { get; }
+
+    public FileVault Files { get; }
+
+    public ItemPhotos Photos { get; }
 
     public MedicineService Medicines { get; }
 

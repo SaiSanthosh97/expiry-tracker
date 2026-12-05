@@ -60,8 +60,14 @@ public sealed record TrackedItem : IVersioned
 
     public ClosedReason? ClosedReason { get; init; }
 
-    /// <summary>File name of the item's photo on the phone that took it. Photos aren't shared yet: other phones show none.</summary>
-    public string? PhotoPath { get; init; }
+    /// <summary>
+    /// The item's photo (see <see cref="ItemPhotos"/>): stored encrypted, and shared with the group's phones, which
+    /// fetch it the first time they need it. Null when there's no photo.
+    /// </summary>
+    public string? PhotoId { get; init; }
+
+    /// <summary>Size of the photo in bytes, so phones can check it before fetching.</summary>
+    public long PhotoSize { get; init; }
 
     /// <summary>Set by the service on every change; the newer version wins on every phone.</summary>
     public HybridTimestamp Version { get; set; }
