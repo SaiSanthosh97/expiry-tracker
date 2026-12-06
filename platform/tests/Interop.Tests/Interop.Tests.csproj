@@ -11,6 +11,9 @@
     <ProjectReference Include="../../../../Travel Vault/src/Components/Core.Sync/Core.Sync.csproj" />
     <ProjectReference Include="../../../../Travel Vault/src/Components/Storage.Sqlite/Storage.Sqlite.csproj" />
     <ProjectReference Include="../../src/Components/Storage.Lists/Storage.Lists.csproj" />
+    <ProjectReference Include="../../src/Components/Migration.Handover/Migration.Handover.csproj" />
+    <ProjectReference Include="../../../../Travel Vault/src/Components/Core.Handover/Core.Handover.csproj" />
+    <ProjectReference Include="../../../../AI Agent/To-Do Agent/src/Components/Core.Handover/Core.Handover.csproj" />
     <ProjectReference Include="../../../../AI Agent/To-Do Agent/src/Components/Core.Sync/Core.Sync.csproj" />
     <ProjectReference Include="../../../../AI Agent/To-Do Agent/src/Components/Storage.Sqlite/Storage.Sqlite.csproj" />
   </ItemGroup>

@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:views="clr-namespace:HomeTracker.App.Views"
              xmlns:vm="clr-namespace:HomeTracker.App.ViewModels"
+             xmlns:services="clr-namespace:HomeTracker.App.Services"
              x:Class="HomeTracker.App.Views.SettingsPage"
              x:DataType="vm:SettingsViewModel"
              Title="Settings">
@@ -34,6 +35,18 @@
             </Grid>
             <Button Text="Add my Anthropic API key" Command="{Binding SetClaudeKeyCommand}" Style="{StaticResource OutlineButton}" IsVisible="{Binding HasClaudeKey, Converter={StaticResource Not}}" />
             <Button Text="Remove the key" Command="{Binding RemoveClaudeKeyCommand}" Style="{StaticResource LinkButton}" HorizontalOptions="Start" IsVisible="{Binding HasClaudeKey}" />
+
+            <VerticalStackLayout IsVisible="{Binding HasHandoverWaiting}" Spacing="8">
+                <Label Text="Bring over" Style="{StaticResource SectionLabel}" />
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding HandoverWaiting}" Spacing="8">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="services:HandoverSource">
+                            <Button Text="{Binding Title, StringFormat='Bring over from {0}'}" Style="{StaticResource OutlineButton}"
+                                    Command="{Binding BringOverCommand, Source={RelativeSource AncestorType={x:Type vm:SettingsViewModel}}, x:DataType=vm:SettingsViewModel}" CommandParameter="{Binding .}" />
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
 
             <Label Text="Updates" Style="{StaticResource SectionLabel}" />
             <Label Text="{Binding Version}" Style="{StaticResource Subtle}" />

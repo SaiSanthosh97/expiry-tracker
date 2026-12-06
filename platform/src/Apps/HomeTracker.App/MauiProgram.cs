@@ -36,6 +36,7 @@ public static class MauiProgram
         services.AddSingleton<BillReading>();
         services.AddSingleton<Dialogs>();
         services.AddSingleton<LockService>();
+        services.AddSingleton<Handover>();
 
         // Use It Before section.
         services.AddSingleton<ItemSettings>();

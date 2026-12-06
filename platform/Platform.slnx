@@ -27,6 +27,7 @@
     <Project Path="src/Components/Core.ShelfLife/Core.ShelfLife.csproj" />
     <Project Path="src/Components/Storage.UseItBefore/Storage.UseItBefore.csproj" />
     <Project Path="src/Components/Migration.UseItBefore/Migration.UseItBefore.csproj" />
+    <Project Path="src/Components/Migration.Handover/Migration.Handover.csproj" />
   </Folder>
   <Folder Name="/Sections/Travel/">
     <Project Path="src/Components/Core.Documents/Core.Documents.csproj" />

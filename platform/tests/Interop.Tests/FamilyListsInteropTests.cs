@@ -1,4 +1,3 @@
-using System.Text.Json;
 using HomeTracker.Platform.Core.Security;
 using HomeTracker.Platform.Core.Sync;
 using HomeTracker.Platform.Lists.Sync.Tests;
@@ -88,41 +87,21 @@ public sealed class FamilyListsInteropTests : IDisposable
         Assert.Empty(asha.Failures.Concat(ravi.Failures));
     }
 
-    /// <summary>What the hand-over does for a Family Lists phone (the app's own dialect; its identity carries over).</summary>
+    /// <summary>The real hand-over from Family Lists' last release (its own dialect; its identity carries over).</summary>
     private static async Task MoveAsync(FlPhone from, ListsPhone to, string familyId)
     {
-        var keys = new Dictionary<int, byte[]>();
-        foreach (var (epoch, wrapped) in await from.Families.GetAllKeysAsync(familyId))
-        {
-            keys[epoch] = from.Session.KeyRing.Unprotect(wrapped, $"family/{familyId}/{epoch}")!;
-        }
-
-        var (signing, agreement) = from.Session.DeviceKeys.ExportPrivate();
-        var seq = long.Parse(await new Fl.Storage.Sqlite.SqliteSettings(from.Database).GetAsync($"family.{familyId}.seq") ?? "0", System.Globalization.CultureInfo.InvariantCulture);
-        var changes = (await new Fl.Storage.Sqlite.SqliteSyncStore(from.Database).ListChangesAsync(familyId)).Select(Convert<Pl.Core.Sync.SignedChange>).ToList();
-        await to.Sync.ImportGroupAsync(new GroupImport(
-            Convert<Pl.Core.Families.Family>((await from.Families.GetAsync(familyId))!),
-            keys,
-            SyncDialect.FamilyLists,
-            new GroupIdentity(from.Session.MemberId, from.Session.DisplayName, signing, agreement),
-            seq,
-            changes));
-
-        // The records: every list, month and item, through the same checks sync uses.
-        var handlers = Pl.Core.Lists.ListSync.Handlers(to.ListRepo).ToDictionary(h => h.Type);
-        foreach (var list in await from.ListRepo.ListsAsync(familyId))
-        {
-            await handlers["lst"].ApplyAsync(familyId, list.Id, FlJson(list));
-            foreach (var month in await from.ListRepo.MonthsAsync(list.Id))
-            {
-                await handlers["mon"].ApplyAsync(familyId, month.Id, FlJson(month));
-            }
-
-            foreach (var item in await from.ListRepo.AllItemsAsync(list.Id))
-            {
-                await handlers["itm"].ApplyAsync(familyId, item.Id, FlJson(item));
-            }
-        }
+        var export = new Fl.Core.Handover.HandoverExport(
+            from.Session, from.Families, new Fl.Storage.Sqlite.SqliteSettings(from.Database), new Fl.Storage.Sqlite.SqliteSyncStore(from.Database),
+            from.ListRepo, from.BillRepo, from.Bills);
+        using var oneTimeKey = DeviceKeyPair.Create();
+        var zip = Pl.Migration.Handover.HandoverImport.Open(await export.ExportSealedAsync(oneTimeKey.Public.Agreement, familyId), oneTimeKey, SyncDialect.FamilyLists)!;
+        await new Pl.Migration.Handover.HandoverImport(
+                to.Sync,
+                [.. Pl.Core.Lists.ListSync.Handlers(to.ListRepo), .. Pl.Core.Bills.BillSync.Handlers(to.BillRepo, to.ListRepo)],
+                [],
+                to.Events,
+                to.Bills.KeepHandedOverPhotoAsync)
+            .RunAsync(zip, "familylists");
     }
 
     private T Track<T>(T phone)
@@ -131,11 +110,6 @@ public sealed class FamilyListsInteropTests : IDisposable
         _phones.Add(phone);
         return phone;
     }
-
-    private static string FlJson<T>(T value) => JsonSerializer.Serialize(value, Fl.Core.Common.JsonDefaults.Options);
-
-    private static T Convert<T>(object value) =>
-        JsonSerializer.Deserialize<T>(JsonSerializer.Serialize(value, value.GetType(), Fl.Core.Common.JsonDefaults.Options), Pl.Core.Common.JsonDefaults.Options)!;
 
     public void Dispose()
     {

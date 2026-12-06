@@ -196,6 +196,70 @@ public sealed class TravelVaultInteropTests : IDisposable
         Assert.Equal([Pl.Core.Families.GroupSections.Travel], after.Sections);
     }
 
+    [Fact]
+    public async Task A_bundle_opens_only_with_the_one_time_key_it_was_sealed_to_and_only_as_the_app_asked()
+    {
+        var dad = TravelVaultPhone("Dad");
+        var family = await dad.Sync.CreateFamilyAsync("Sharma Family");
+        var export = new Tv.Core.Handover.HandoverExport(
+            dad.Session, dad.Families, new Tv.Storage.Sqlite.SqliteSettings(dad.Database), new Tv.Storage.Sqlite.SqliteSyncStore(dad.Database),
+            dad.Documents, new Tv.Storage.Sqlite.SqliteTravelerRepository(dad.Database), new Tv.Storage.Sqlite.SqliteTripRepository(dad.Database), dad.DocumentService);
+        using var mine = Pl.Core.Security.DeviceKeyPair.Create();
+        using var someoneElse = Pl.Core.Security.DeviceKeyPair.Create();
+        var sealedBundle = await export.ExportSealedAsync(mine.Public.Agreement, family.Id);
+
+        Assert.Null(Pl.Migration.Handover.HandoverImport.Open(sealedBundle, someoneElse, Pl.Core.Security.SyncDialect.TravelVault));
+        Assert.Null(Pl.Migration.Handover.HandoverImport.Open(sealedBundle, mine, Pl.Core.Security.SyncDialect.FamilyLists));
+
+        var zip = Pl.Migration.Handover.HandoverImport.Open(sealedBundle, mine, Pl.Core.Security.SyncDialect.TravelVault)!;
+        var moved = NewAppPhone("Dad (new app)");
+        var import = new Pl.Migration.Handover.HandoverImport(moved.Sync, [], [], moved.Events);
+        await Assert.ThrowsAsync<InvalidDataException>(() => import.RunAsync(zip, "familylists")); // asked Family Lists, got Travel Vault
+        Assert.Empty(await moved.Families.ListAsync());
+    }
+
+    [Fact]
+    public async Task A_private_passport_comes_over_and_stays_on_the_phone()
+    {
+        var (mom, dadBefore, _, familyId, _) = await DadMovesAsync();
+        var passport = await dadBefore.ImportAsync(familyId, "passport-mrz.txt");
+        await dadBefore.DocumentService.SetVisibilityAsync(passport.Id, Tv.Core.Documents.Visibility.Private);
+
+        var dad = NewAppPhone("Dad (new app, again)");
+        await Move.FromTravelVaultAsync(dadBefore, dad, familyId);
+        var onDad = (await dad.DocumentService.GetAsync(passport.Id))!;
+        Assert.Equal(Pl.Core.Documents.Visibility.Private, onDad.Visibility);
+        Assert.Equal(Pl.Core.Travel.FileAvailability.Present, (await dad.DocumentService.OpenFileAsync(passport.Id)).Availability);
+
+        await Rounds(mom, dad);
+        Assert.Null(await mom.DocumentService.GetAsync(passport.Id)); // never sent
+    }
+
+    [Fact]
+    public async Task A_group_this_phone_was_removed_from_does_not_come_over()
+    {
+        var mom = TravelVaultPhone("Mom");
+        var dadBefore = TravelVaultPhone("Dad");
+        var family = await mom.Sync.CreateFamilyAsync("Sharma Family");
+        await mom.SyncAsync();
+        var qr = Tv.Core.Families.InviteCodec.Encode(await mom.Sync.CreateInPersonInviteAsync(family.Id));
+        await dadBefore.Sync.JoinInPersonAsync((Tv.Core.Families.InPersonInvite)Tv.Core.Families.InviteCodec.Decode(qr, _tvClock.UtcNow)!);
+        for (var i = 0; i < 3; i++)
+        {
+            await mom.SyncAsync();
+            await dadBefore.SyncAsync();
+        }
+
+        await mom.Sync.RemoveMemberAsync(family.Id, dadBefore.Session.MemberId);
+        await dadBefore.SyncAsync();
+        Assert.True(await dadBefore.Sync.IsRemovedAsync(family.Id));
+
+        var dad = NewAppPhone("Dad (new app)");
+        var report = await Move.FromTravelVaultAsync(dadBefore, dad, family.Id);
+        Assert.Equal(0, report.Groups);
+        Assert.Empty(await dad.Families.ListAsync());
+    }
+
     public void Dispose()
     {
         foreach (var phone in _phones)

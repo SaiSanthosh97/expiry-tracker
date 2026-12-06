@@ -33,6 +33,13 @@ public class MainActivity : MauiAppCompatActivity
         _ = HandleAsync(intent);
     }
 
+    /// <summary>Another app's answer (Travel Vault's or Family Lists' hand-over screen).</summary>
+    protected override void OnActivityResult(int requestCode, Result resultCode, Intent? data)
+    {
+        base.OnActivityResult(requestCode, resultCode, data);
+        ActivityResults.Complete(requestCode, resultCode, data);
+    }
+
     /// <summary>Use It Before: a tap on the widget (an item, or Add) or on the daily reminder.</summary>
     private void OpenFromWidgetOrReminder(Intent? intent)
     {

@@ -323,6 +323,19 @@ public sealed partial class SettingsViewModel(VaultHost host, AppSettings settin
     [RelayCommand]
     private Task OpenProjectAsync() => Launcher.Default.OpenAsync(UpdateService.RepositoryUrl);
 
+    /// <summary>Travel Vault / Family Lists still on this phone, waiting to hand over.</summary>
+    public IReadOnlyList<HandoverSource> HandoverWaiting => Handover.Waiting();
+
+    public bool HasHandoverWaiting => HandoverWaiting.Count > 0;
+
+    [RelayCommand]
+    private async Task BringOverAsync(HandoverSource source)
+    {
+        await IPlatformApplication.Current!.Services.GetRequiredService<Handover>().RunAsync(source);
+        OnPropertyChanged(nameof(HandoverWaiting));
+        OnPropertyChanged(nameof(HasHandoverWaiting));
+    }
+
     [RelayCommand]
     private async Task EraseAsync()
     {

@@ -55,6 +55,7 @@ public sealed class StartViewModel(VaultHost host, UpdateService updates, LockSe
         }
 
         app.AfterOpen();
+        await IPlatformApplication.Current!.Services.GetRequiredService<Handover>().OfferAsync(); // Travel Vault / Family Lists on this phone
         _ = updates.OfferIfDueAsync();
     }
 }

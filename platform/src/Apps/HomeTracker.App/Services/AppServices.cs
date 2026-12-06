@@ -67,15 +67,17 @@ public sealed class AppServices : IDisposable
         Import = new ImportService(Session, new ContentExtractor(TextRecognizer, BarcodeScanner, PdfRasterizer), Documents, TravelerRepository, photos, fileKeys, Travelers, Events);
         TripService = new TripService(Session, Trips, Documents, Settings, Events);
 
+        SyncedRecords =
+        [
+            .. ListSync.Handlers(ListRepository), .. BillSync.Handlers(BillRepository, ListRepository),
+            .. ItemSync.Handlers(ItemRepository, ItemPhotos), .. MedicineSync.Handlers(MedicineRepository),
+            .. TravelSync.Handlers(Session, Documents, TravelerRepository, Trips, new SqliteSharedDocuments(db), TravelFiles),
+        ];
+        SyncedFiles = [ItemPhotos, TravelFiles];
         Sync = new FamilySync(
-            Session, Families,
-            [
-                .. ListSync.Handlers(ListRepository), .. BillSync.Handlers(BillRepository, ListRepository),
-                .. ItemSync.Handlers(ItemRepository, ItemPhotos), .. MedicineSync.Handlers(MedicineRepository),
-                .. TravelSync.Handlers(Session, Documents, TravelerRepository, Trips, new SqliteSharedDocuments(db), TravelFiles),
-            ],
+            Session, Families, SyncedRecords,
             new SqliteSyncStore(db), Settings, new NtfyRelayFactory(http, "HomeTracker"), Events,
-            files: [ItemPhotos, TravelFiles], incomingFolder: vault.IncomingFolder);
+            files: SyncedFiles, incomingFolder: vault.IncomingFolder);
         Sync.DeleteGroupRecords = (groupId, _) =>
         {
             photos.DeleteFamily(groupId);
@@ -149,6 +151,12 @@ public sealed class AppServices : IDisposable
     public AndroidPdfRasterizer PdfRasterizer { get; }
 
     public FamilySync Sync { get; }
+
+    /// <summary>Every section's sync handlers (also used to bring data over from the old apps).</summary>
+    public IReadOnlyList<ISyncedRecords> SyncedRecords { get; }
+
+    /// <summary>Every section's files.</summary>
+    public IReadOnlyList<ISyncedFiles> SyncedFiles { get; }
 
     /// <summary>The person's Anthropic API key, encrypted with this phone's key ring; null when none is set.</summary>
     public async Task<string?> ClaudeKeyAsync() =>

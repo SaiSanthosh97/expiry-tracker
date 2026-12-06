@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Receives what Travel Vault's and Family Lists' last releases hand over (see HandoverBundle): the groups with
+         this phone's identity in them, every record and file. Sealed to a one-time key only this app holds. -->
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Core.Sync/Core.Sync.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -38,6 +38,9 @@
 	<uses-feature android:name="android.hardware.camera" android:required="false" />
 
 	<queries>
+		<!-- Travel Vault and Family Lists, to bring their data over (their signing certificates are checked). -->
+		<package android:name="io.github.saisanthosh97.travelvault" />
+		<package android:name="io.github.saisanthosh97.familylists" />
 		<intent>
 			<action android:name="android.media.action.IMAGE_CAPTURE" />
 		</intent>

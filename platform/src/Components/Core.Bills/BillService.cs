@@ -288,6 +288,18 @@ public sealed class BillService(
 
     internal static string LineId(string billId, int index) => Ids.Derive("line", billId, index.ToString(System.Globalization.CultureInfo.InvariantCulture));
 
+    /// <summary>A bill photo brought over from Family Lists (kept under its own id, as the bill refers to it).</summary>
+    public async Task KeepHandedOverPhotoAsync(string familyId, string photoId, byte[] photo, CancellationToken ct = default)
+    {
+        if (!Ids.IsValid(photoId) || photo.Length == 0)
+        {
+            return;
+        }
+
+        var key = await photos.WriteAsync(familyId, photoId, photo, ct);
+        await photoKeys.SaveAsync(photoId, familyId, session.KeyRing.Protect(key, PhotoLabel(photoId)), session.Now, ct);
+    }
+
     private static string PhotoLabel(string photoId) => "photo/" + photoId;
 
     private static string? Trim(string? text, int max)
