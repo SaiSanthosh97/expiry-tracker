@@ -126,6 +126,10 @@ public sealed partial class WelcomeViewModel(VaultHost host, AppSettings setting
             {
                 await Nav.GoAsync("join");
             }
+            else
+            {
+                await IPlatformApplication.Current!.Services.GetRequiredService<Handover>().OfferAsync(); // Travel Vault / Family Lists on this phone
+            }
         }
         catch (Exception ex) when (ex is HomeTracker.Platform.Core.Families.FamilyRuleException or ArgumentException)
         {
