@@ -28,7 +28,8 @@ public static class MauiProgram
 			{
 				fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
 				fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
-			});
+			})
+			.ConfigureMauiHandlers(handlers => handlers.AddHandler<QrCamera, QrCameraHandler>());
 
 #if DEBUG
 		builder.Logging.AddDebug();
@@ -71,6 +72,8 @@ public static class MauiProgram
 		services.AddSingleton<PhotoStore>();
 		services.AddSingleton<HomeService>();
 		services.AddSingleton<FamilySyncService>();
+		services.AddSingleton<HomeTracker.Core.Backup.BackupService>();
+		services.AddSingleton<BackupFlow>();
 		services.AddSingleton<MedicineService>();
 		services.AddSingleton<DoseEngine>();
 		services.AddSingleton<WidgetSource>();

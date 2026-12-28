@@ -115,6 +115,9 @@ public sealed class SqliteHomeRepository : IHomeRepository, IAsyncDisposable
 
         public long? SilentAlertSentMs { get; set; }
 
+        /// <summary>Added in 0.9.0 (sqlite-net adds the column to existing databases).</summary>
+        public string? Keys { get; set; }
+
         public static DeviceRow From(FamilyDevice device) => new()
         {
             Key = device.HomeId + "/" + device.DeviceId,
@@ -123,6 +126,7 @@ public sealed class SqliteHomeRepository : IHomeRepository, IAsyncDisposable
             Name = device.Name,
             LastSeenMs = device.LastSeen.ToUnixTimeMilliseconds(),
             SilentAlertSentMs = device.SilentAlertSent?.ToUnixTimeMilliseconds(),
+            Keys = device.Keys,
         };
 
         public FamilyDevice ToDevice() => new(
@@ -130,6 +134,7 @@ public sealed class SqliteHomeRepository : IHomeRepository, IAsyncDisposable
             DeviceId,
             Name,
             DateTimeOffset.FromUnixTimeMilliseconds(LastSeenMs),
-            SilentAlertSentMs is { } ms ? DateTimeOffset.FromUnixTimeMilliseconds(ms) : null);
+            SilentAlertSentMs is { } ms ? DateTimeOffset.FromUnixTimeMilliseconds(ms) : null,
+            Keys);
     }
 }

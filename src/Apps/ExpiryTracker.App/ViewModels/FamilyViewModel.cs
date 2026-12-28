@@ -8,7 +8,10 @@ using QRCoder;
 
 namespace ExpiryTracker.App.ViewModels;
 
-public sealed record MemberRow(string Name, string Detail, bool IsSilent);
+public sealed record MemberRow(string Name, string Detail, bool IsSilent, string? DeviceId = null, bool HasKeys = true)
+{
+    public bool CanRemove => DeviceId is not null;
+}
 
 /// <summary>One home: share it, invite people, see whose phones are in it, rename, leave.</summary>
 public sealed partial class FamilyViewModel(HomeService homes, FamilySyncService sync, Dialogs dialogs, Clock clock)
@@ -65,12 +68,19 @@ public sealed partial class FamilyViewModel(HomeService homes, FamilySyncService
                 : AppResources.Family_NotSyncedYet;
         InviteQr = home.IsShared ? QrImage(HomeInvite.Encode(home)) : null;
 
+        var channels = HomeService.GetChannels(home.Id);
         Members.Clear();
         Members.Add(new MemberRow(homes.Me.Name, AppResources.Family_ThisPhone, false));
         foreach (var device in (await homes.GetDevicesAsync(home.Id)).Where(d => d.DeviceId != homes.Me.DeviceId).OrderByDescending(d => d.LastSeen))
         {
             var ago = clock.Now - device.LastSeen;
-            Members.Add(new MemberRow(device.Name, string.Format(AppResources.Family_LastSeen, Text.Ago(ago)), ago > TimeSpan.FromHours(24)));
+            if (channels.IsLeaving(device.DeviceId))
+            {
+                Members.Add(new MemberRow(device.Name, AppResources.Family_Removing, true));
+                continue;
+            }
+
+            Members.Add(new MemberRow(device.Name, string.Format(AppResources.Family_LastSeen, Text.Ago(ago)), ago > TimeSpan.FromHours(24), home.IsShared ? device.DeviceId : null, device.Keys is not null));
         }
 
         _loading = false;
@@ -122,6 +132,36 @@ public sealed partial class FamilyViewModel(HomeService homes, FamilySyncService
         }
 
         await homes.RenameAsync(_home, name);
+        await LoadAsync();
+        await sync.AfterRenameAsync(_home.Id);
+    }
+
+    [RelayCommand]
+    private async Task RemovePhoneAsync(MemberRow row)
+    {
+        if (_home is null || row.DeviceId is null)
+        {
+            return;
+        }
+
+        var old = Members.Where(m => m.CanRemove && !m.HasKeys && m != row).Select(m => m.Name).ToList();
+        var text = string.Format(AppResources.Family_RemoveText, row.Name, _home.Name)
+            + (old.Count > 0 ? "\n\n" + string.Format(AppResources.Family_RemoveOld, string.Join(", ", old)) : "");
+        if (!await dialogs.ConfirmAsync(string.Format(AppResources.Family_RemoveTitle, row.Name), text, AppResources.Family_Remove, AppResources.Common_Cancel))
+        {
+            return;
+        }
+
+        IsBusy = true;
+        try
+        {
+            await sync.RemovePhoneAsync(_home.Id, row.DeviceId);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+
         await LoadAsync();
     }
 

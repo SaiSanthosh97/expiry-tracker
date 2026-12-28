@@ -142,7 +142,21 @@ public sealed partial class HomesViewModel(
             // Clipboard not available; fall through to the other ways.
         }
 
-        var choice = await dialogs.ChooseAsync(AppResources.Family_JoinTitle, AppResources.Family_JoinByQr, AppResources.Family_JoinByPaste);
+        var choice = await dialogs.ChooseAsync(AppResources.Family_JoinTitle, AppResources.Family_JoinByScan, AppResources.Family_JoinByPaste, AppResources.Family_JoinByQr);
+        if (choice == AppResources.Family_JoinByScan)
+        {
+            try
+            {
+                return await Views.ScanPage.ScanAsync(text => HomeInvite.TryDecode(text, clock.Now, out _)) is { } code
+                    && HomeInvite.TryDecode(code, clock.Now, out var live) ? live : null;
+            }
+            catch (PermissionException)
+            {
+                await dialogs.AlertAsync(AppResources.Family_JoinTitle, AppResources.Qr_NoPermission);
+                return null;
+            }
+        }
+
         if (choice == AppResources.Family_JoinByQr)
         {
             var photo = await scan.GetPhotoAsync(AppResources.Family_JoinByQr);

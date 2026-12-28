@@ -24,6 +24,7 @@ public sealed class FamilySyncService
     private const string PhotoKind = "photo";
     private const string PhotoRequestKind = "photo-request";
     private const string MedicinesKind = "medicines";
+    private const string RekeyKind = "rekey";
     private const string MedOutboxKey = "sync.outbox.meds";
     private const string DoseOutboxKey = "sync.outbox.doses";
     private static readonly TimeSpan PhotoAskAgainAfter = TimeSpan.FromHours(6);
@@ -36,6 +37,7 @@ public sealed class FamilySyncService
     private static readonly TimeSpan StateReplyAtMostEvery = TimeSpan.FromMinutes(30);
     private static readonly TimeSpan RelayKeeps = TimeSpan.FromHours(11);
     private static readonly TimeSpan ForegroundEvery = TimeSpan.FromSeconds(60);
+    private static readonly TimeSpan RetiredEvery = TimeSpan.FromMinutes(15);
     private static readonly TimeSpan SendDelay = TimeSpan.FromSeconds(3);
 
     private readonly HomeService _homes;
@@ -67,7 +69,9 @@ public sealed class FamilySyncService
     private sealed record EmptyBody;
 
     /// <param name="Replaces">Set by a phone restored from a backup: the old phone it takes over from.</param>
-    private sealed record CheckInBody(string? Replaces);
+    /// <param name="Keys">The phone's public keys (since 0.9).</param>
+    /// <param name="Name">The home's name and when it was given, so a new name reaches everyone.</param>
+    private sealed record CheckInBody(string? Replaces, string? Keys = null, string? Name = null, DateTimeOffset? NameAt = null);
 
     private sealed record PhotoBody(string File);
 
@@ -177,7 +181,7 @@ public sealed class FamilySyncService
         await TryAsync(async () =>
         {
             var relay = Relay(home);
-            await relay.PublishAsync(home.Topic!, Encode(home, CheckInKind, new CheckInBody(null)));
+            await relay.PublishAsync(home.Topic!, Encode(home, CheckInKind, CheckIn(home, HomeService.ReplacesDeviceId)));
             await relay.PublishAsync(home.Topic!, Encode(home, StateRequestKind, new EmptyBody()));
             SetTime("sync.checkin." + home.Id, _clock.Now);
             SetTime("sync.statereq." + home.Id, _clock.Now);
@@ -199,8 +203,33 @@ public sealed class FamilySyncService
         var ok = await TryAsync(async () =>
         {
             await FlushOutboxAsync(home, cancellationToken);
-            var changed = await FetchAsync(home, cancellationToken);
-            await CheckInIfDueAsync(home, cancellationToken);
+            var changed = false;
+
+            // Usually one round; more only when the home's key changed, to read on at the new channel.
+            for (var round = 0; round < 5; round++)
+            {
+                var channel = home.Topic;
+                home = await SendRemovalsAsync(home, cancellationToken);
+                (var news, home) = await FetchAsync(home, cancellationToken);
+                changed |= news;
+                if (home.IsShared && home.Topic == channel)
+                {
+                    home = await ReadRetiredChannelsAsync(home, cancellationToken);
+                }
+
+                if (!home.IsShared || home.Topic == channel)
+                {
+                    break;
+                }
+
+                changed = true;
+            }
+
+            if (home.IsShared)
+            {
+                await CheckInIfDueAsync(home, cancellationToken);
+            }
+
             SetTime("sync.last." + home.Id, _clock.Now);
             if (changed)
             {
@@ -208,7 +237,7 @@ public sealed class FamilySyncService
             }
         });
 
-        if (ok)
+        if (ok && home.IsShared)
         {
             await AlertSilentPhonesAsync(home);
         }
@@ -216,7 +245,8 @@ public sealed class FamilySyncService
         return ok;
     }
 
-    private async Task<bool> FetchAsync(Home home, CancellationToken cancellationToken)
+    /// <returns>Whether anything arrived, and the home with its key and channel as they are now.</returns>
+    private async Task<(bool Changed, Home Home)> FetchAsync(Home home, CancellationToken cancellationToken)
     {
         var sinceKey = "sync.since." + home.Id;
         var since = Preferences.Default.Get<string?>(sinceKey, null);
@@ -241,6 +271,9 @@ public sealed class FamilySyncService
         var photoLinks = new Dictionary<string, Uri>();
         var incomingMeds = new List<Medicine>();
         var incomingDoses = new List<DoseEvent>();
+        var senders = new Dictionary<string, string>();
+        RekeyResult? rekey = null;
+        var changedAt = _clock.Now;
 
         foreach (var message in messages)
         {
@@ -250,12 +283,22 @@ public sealed class FamilySyncService
                 continue;
             }
 
+            HomeService.SetChannels(home.Id, HomeMembership.Heard(HomeService.GetChannels(home.Id), envelope.From));
             await SeenAsync(home, envelope);
             switch (envelope.Kind)
             {
                 case ItemsKind when envelope.BodyAs<ItemsBody>() is { } body:
                     // Items always land in the home they were sent to.
                     incoming.AddRange(body.Items.Select(i => i with { HomeId = home.Id }));
+                    foreach (var item in body.Items)
+                    {
+                        senders[item.Id] = envelope.FromName;
+                    }
+
+                    break;
+                case RekeyKind when envelope.BodyAs<RekeyBody>() is { } body:
+                    rekey = await ReadRekeyAsync(home, home.Topic!, envelope, body, message.Id);
+                    changedAt = body.At;
                     break;
                 case StateRequestKind:
                     stateRequested = true;
@@ -274,11 +317,29 @@ public sealed class FamilySyncService
                     incomingDoses.AddRange(meds.Doses.Select(d => d with { HomeId = home.Id }));
                     break;
             }
+
+            if (envelope.Kind == CheckInKind && envelope.BodyAs<CheckInBody>() is { Name: { } name, NameAt: { } nameAt })
+            {
+                changed |= await _homes.ApplyNameAsync(home.Id, name, nameAt);
+            }
+
+            if (rekey is { Outcome: not RekeyOutcome.Ignored })
+            {
+                break; // the home goes on elsewhere
+            }
         }
 
         if (incoming.Count > 0)
         {
-            changed = (await _items.ApplyFromFamilyAsync(incoming)).Count > 0;
+            var known = (await _items.GetEverythingAsync(home.Id)).Select(i => i.Id).ToHashSet();
+            var saved = await _items.ApplyFromFamilyAsync(incoming);
+            changed |= saved.Count > 0;
+            // Only once everything is stored, and not for the whole list that arrives after joining or a long absence.
+            if (!awaiting && !away)
+            {
+                TellNews(home, saved.Where(i => !known.Contains(i.Id)), senders);
+            }
+
             Preferences.Default.Remove("sync.awaiting." + home.Id);
         }
 
@@ -291,6 +352,11 @@ public sealed class FamilySyncService
         }
 
         changed |= await ReceivePhotosAsync(home, photoLinks, cancellationToken);
+        if (rekey is { Outcome: not RekeyOutcome.Ignored })
+        {
+            return (true, await MoveAsync(rekey, changedAt, away || awaiting, cancellationToken));
+        }
+
         await SendRequestedPhotosAsync(home, photosRequested, cancellationToken);
         await RequestMissingPhotosAsync(home, cancellationToken);
 
@@ -304,8 +370,201 @@ public sealed class FamilySyncService
             Preferences.Default.Set(sinceKey, messages[^1].Id);
         }
 
-        return changed || messages.Count > 0;
+        return (changed || messages.Count > 0, home);
     }
+
+    // ---- Removing a phone: the home gets a new key and channel (HomeMembership holds the rules) ----
+
+    /// <summary>Removes a phone from a home. Without internet it is done at the next sync.</summary>
+    public async Task RemovePhoneAsync(string homeId, string deviceId)
+    {
+        await _running.WaitAsync();
+        try
+        {
+            HomeService.SetChannels(homeId, HomeMembership.Remove(HomeService.GetChannels(homeId), deviceId, _clock.Now));
+        }
+        finally
+        {
+            _running.Release();
+        }
+
+        await SyncNowAsync();
+    }
+
+    /// <summary>After a rename: tell the family now.</summary>
+    public Task AfterRenameAsync(string homeId)
+    {
+        Preferences.Default.Remove("sync.checkin." + homeId);
+        return SyncNowAsync();
+    }
+
+    private async Task<Home> SendRemovalsAsync(Home home, CancellationToken cancellationToken)
+    {
+        while (HomeService.GetChannels(home.Id) is { Pending: { } pending } channels)
+        {
+            var keys = HomeMembership.KeysFor(home, pending, await _homes.GetDevicesAsync(home.Id), _homes.Me.DeviceId);
+            RekeyBody Body(IReadOnlyList<SealedKey> some) => HomeMembership.Sign(home.Id, home.Topic!, pending.At, pending.Devices, some, HomeService.Keys);
+            IReadOnlyList<string> messages = keys.Count == 0
+                ? [Encode(home, RekeyKind, Body([]))]
+                : SyncCodec.Pack(keys, some => Encode(home, RekeyKind, Body(some)), NtfyRelay.MaxMessageLength);
+            foreach (var message in messages)
+            {
+                await Relay(home).PublishAsync(home.Topic!, message, cancellationToken);
+            }
+
+            // Only now, so a failed connection changes nothing here; it is sent again with the same key.
+            var since = Preferences.Default.Get<string?>("sync.since." + home.Id, null);
+            (home, channels) = HomeMembership.Complete(home, channels, since, _clock.Now);
+            await StoreMoveAsync(home, channels);
+        }
+
+        return home;
+    }
+
+    private async Task<RekeyResult> ReadRekeyAsync(Home home, string channel, SyncEnvelope envelope, RekeyBody body, string messageId)
+    {
+        var sender = (await _homes.GetDevicesAsync(home.Id)).FirstOrDefault(d => d.DeviceId == envelope.From);
+        return HomeMembership.Read(
+            home, HomeService.GetChannels(home.Id), channel, envelope.From, HomeMembership.KeysFromText(sender?.Keys), body,
+            _homes.Me.DeviceId, HomeService.Keys, messageId, _clock.Now);
+    }
+
+    /// <summary>Stores a key change that was received, and sends the others what they may have missed.</summary>
+    private async Task<Home> MoveAsync(RekeyResult result, DateTimeOffset changedAt, bool wasAway, CancellationToken cancellationToken)
+    {
+        var home = result.Home;
+        await StoreMoveAsync(home, result.Channels);
+        if (result.Outcome == RekeyOutcome.Removed)
+        {
+            foreach (var device in await _homes.GetDevicesAsync(home.Id))
+            {
+                await _homes.ForgetDeviceAsync(home.Id, device.DeviceId);
+            }
+
+            DailyReminders.ShowMessage("removed/" + home.Id, string.Format(AppResources.Family_RemovedTitle, home.Name), AppResources.Family_RemovedText);
+            return home;
+        }
+
+        // What was changed since then went to the old channel, where the others may no longer have seen it.
+        var from = changedAt.AddHours(-1);
+        var medicines = (await _medicines.GetAllAsync(includeDeleted: true)).Where(m => m.HomeId == home.Id && m.UpdatedAt >= from).ToList();
+        var doses = (await _medicines.GetRecentEventsAsync()).Where(d => d.HomeId == home.Id && d.RecordedAt >= from).ToList();
+        await PublishItemsAsync(home, (await _items.GetEverythingAsync(home.Id)).Where(i => i.UpdatedAt >= from).ToList(), cancellationToken);
+        await PublishMedicinesAsync(home, medicines, doses, cancellationToken);
+        if (wasAway || _clock.Now - changedAt > RelayKeeps)
+        {
+            Preferences.Default.Set("sync.awaiting." + home.Id, true);
+            Preferences.Default.Remove("sync.statereq." + home.Id);
+        }
+
+        return home;
+    }
+
+    private async Task StoreMoveAsync(Home home, HomeChannels channels)
+    {
+        await _homes.SaveKeyChangeAsync(home, channels);
+        Preferences.Default.Remove("sync.since." + home.Id);
+        Preferences.Default.Remove("sync.checkin." + home.Id);
+        foreach (var gone in channels.Removed)
+        {
+            await _homes.ForgetDeviceAsync(home.Id, gone);
+        }
+    }
+
+    /// <summary>
+    /// Looks at the home's earlier channels for a while: a phone that was off during a removal still asks there, and is
+    /// sent the new key. Also finds out when two phones removed someone at the same moment.
+    /// </summary>
+    private async Task<Home> ReadRetiredChannelsAsync(Home home, CancellationToken cancellationToken)
+    {
+        var channels = HomeMembership.Prune(HomeService.GetChannels(home.Id), _clock.Now);
+        HomeService.SetChannels(home.Id, channels);
+        var devices = await _homes.GetDevicesAsync(home.Id);
+        var me = _homes.Me.DeviceId;
+        foreach (var retired in channels.Retired)
+        {
+            if (_clock.Now - retired.At > RelayKeeps && retired.ReadAt is { } read && _clock.Now - read < RetiredEvery)
+            {
+                continue;
+            }
+
+            var old = home with { Key = retired.Key, Topic = retired.Topic };
+            var messages = await Relay(old).FetchAsync(retired.Topic, retired.Since, cancellationToken);
+            foreach (var message in messages)
+            {
+                if (SyncCodec.Decode(message.Text, retired.Key, home.Id) is not { } envelope || envelope.From == me)
+                {
+                    continue;
+                }
+
+                if (envelope.Kind == RekeyKind && envelope.BodyAs<RekeyBody>() is { } body
+                    && await ReadRekeyAsync(home, retired.Topic, envelope, body, message.Id) is { Outcome: RekeyOutcome.Followed } result)
+                {
+                    return await MoveAsync(result, body.At, wasAway: false, cancellationToken);
+                }
+
+                var askedKey = $"sync.catchup.{retired.Topic}.{envelope.From}";
+                if (envelope.Kind is CheckInKind or StateRequestKind
+                    && devices.FirstOrDefault(d => d.DeviceId == envelope.From) is { } device && device.LastSeen < envelope.SentAt
+                    && (GetTime(askedKey) is not { } answered || _clock.Now - answered > StateReplyAtMostEvery)
+                    && HomeMembership.CatchUp(home, channels, retired, device, HomeService.Keys) is { } answer)
+                {
+                    await Relay(old).PublishAsync(retired.Topic, Encode(old, RekeyKind, answer), cancellationToken);
+                    SetTime(askedKey, _clock.Now);
+                }
+            }
+
+            channels = channels with
+            {
+                Retired = channels.Retired.Select(r => r.Topic == retired.Topic ? r with { Since = messages.Count > 0 ? messages[^1].Id : r.Since, ReadAt = _clock.Now } : r).ToList(),
+            };
+            HomeService.SetChannels(home.Id, channels);
+        }
+
+        return home;
+    }
+
+    /// <summary>"Asha added Milk", while the app isn't on screen.</summary>
+    private void TellNews(Home home, IEnumerable<TrackedItem> added, IReadOnlyDictionary<string, string> senders)
+    {
+        if (_foreground is not null || !HomeService.GetRemind(home.Id))
+        {
+            return;
+        }
+
+        var me = _homes.Me.Name;
+        var recent = _clock.Now.AddDays(-2);
+        foreach (var group in added
+            .Where(i => !i.IsClosed && !i.IsDeleted && i.UpdatedAt > recent)
+            .GroupBy(i => string.IsNullOrWhiteSpace(i.AddedBy) ? senders.GetValueOrDefault(i.Id, home.Name) : i.AddedBy)
+            .Where(g => g.Key != me))
+        {
+            var names = group.Select(i => i.Name).ToList();
+            DailyReminders.ShowNews(
+                AppResources.News_Channel,
+                $"news/{home.Id}/{group.First().Id}",
+                names.Count == 1 ? string.Format(AppResources.News_One, group.Key, names[0]) : string.Format(AppResources.News_Many, group.Key, names.Count),
+                names.Count == 1 ? string.Format(AppResources.News_Home, home.Name) : string.Join(", ", names.Take(8)) + (names.Count > 8 ? "…" : ""));
+        }
+    }
+
+    /// <summary>After restoring a backup: ask the family what changed since.</summary>
+    public async Task AfterRestoreAsync(IReadOnlyList<Home> restored)
+    {
+        foreach (var home in restored.Where(h => h.IsShared))
+        {
+            HomeService.SetChannels(home.Id, new HomeChannels());
+            Preferences.Default.Remove("sync.since." + home.Id);
+            Preferences.Default.Remove("sync.checkin." + home.Id);
+            Preferences.Default.Set("sync.awaiting." + home.Id, true);
+        }
+
+        await UpdateBackgroundAsync();
+        await SyncNowAsync();
+    }
+
+    private CheckInBody CheckIn(Home home, string? replaces) =>
+        new(replaces, HomeMembership.KeysToText(HomeService.Keys.Public), HomeService.NamedAt(home.Id) is null ? null : home.Name, HomeService.NamedAt(home.Id));
 
     private async Task PublishStateAsync(Home home, CancellationToken cancellationToken)
     {
@@ -493,12 +752,15 @@ public sealed class FamilySyncService
     {
         // A phone restored from a backup checks in at once, telling the family which old phone it replaces.
         var replaces = HomeService.ReplacesDeviceId;
-        if (replaces is null && GetTime("sync.checkin." + home.Id) is { } last && _clock.Now - last < CheckInEvery)
+        // Once after updating to 0.9 too, so the family learns this phone's keys.
+        var keysSent = "sync.keys-sent." + home.Id;
+        if (replaces is null && Preferences.Default.Get(keysSent, false) && GetTime("sync.checkin." + home.Id) is { } last && _clock.Now - last < CheckInEvery)
         {
             return;
         }
 
-        await Relay(home).PublishAsync(home.Topic!, Encode(home, CheckInKind, new CheckInBody(replaces)), cancellationToken);
+        await Relay(home).PublishAsync(home.Topic!, Encode(home, CheckInKind, CheckIn(home, replaces)), cancellationToken);
+        Preferences.Default.Set(keysSent, true);
         SetTime("sync.checkin." + home.Id, _clock.Now);
     }
 
@@ -508,10 +770,19 @@ public sealed class FamilySyncService
         var known = devices.FirstOrDefault(d => d.DeviceId == envelope.From);
         // A phone with a wrong clock can't claim to be seen in the future.
         var seen = envelope.SentAt > _clock.Now ? _clock.Now : envelope.SentAt;
-        if (known is null || seen > known.LastSeen || known.Name != envelope.FromName)
+        // Its keys are remembered from the first time only, so nobody can take over a phone's place later.
+        var keys = known?.Keys;
+        if (keys is null && envelope.Kind == CheckInKind && envelope.BodyAs<CheckInBody>()?.Keys is { } sent && HomeMembership.KeysFromText(sent) is not null)
+        {
+            keys = sent;
+            Preferences.Default.Remove("sync.checkin." + home.Id); // a new phone: let it learn ours soon
+        }
+
+        if (known is null || seen > known.LastSeen || known.Name != envelope.FromName || known.Keys != keys)
         {
             await _homes.SaveDeviceAsync((known ?? new FamilyDevice(home.Id, envelope.From, envelope.FromName, seen)) with
             {
+                Keys = keys,
                 Name = envelope.FromName,
                 LastSeen = known is null || seen > known.LastSeen ? seen : known.LastSeen,
             });

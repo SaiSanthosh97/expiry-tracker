@@ -95,6 +95,9 @@ public sealed class ItemService(IItemRepository repository, ItemEvaluator evalua
         }
     }
 
+    /// <summary>After restoring a backup, which writes to the database directly.</summary>
+    public void NotifyRestored() => Changed?.Invoke(this, new ItemsChangedEventArgs([], fromSync: true));
+
     /// <summary>Removes a home's items from this phone only.</summary>
     public async Task PurgeHomeAsync(string homeId)
     {

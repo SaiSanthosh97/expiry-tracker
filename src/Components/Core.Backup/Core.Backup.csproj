@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Core.Households\Core.Households.csproj" />
+    <ProjectReference Include="..\Core.Items\Core.Items.csproj" />
+    <ProjectReference Include="..\Core.Medicines\Core.Medicines.csproj" />
+    <ProjectReference Include="..\Core.Security\Core.Security.csproj" />
+    <ProjectReference Include="..\Core.Sync\Core.Sync.csproj" />
+  </ItemGroup>
+
+</Project>

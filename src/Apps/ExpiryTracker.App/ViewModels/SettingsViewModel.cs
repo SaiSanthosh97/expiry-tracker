@@ -13,8 +13,21 @@ public sealed partial class SettingsViewModel(
     ItemService items,
     UpdateService updates,
     Dialogs dialogs,
+    BackupFlow backup,
     Clock clock) : ObservableObject
 {
+    [ObservableProperty]
+    public partial bool IsBusy { get; set; }
+
+    [RelayCommand]
+    private Task BackUpAsync() => backup.BackUpAsync(share: false, busy => IsBusy = busy);
+
+    [RelayCommand]
+    private Task ShareBackupAsync() => backup.BackUpAsync(share: true, busy => IsBusy = busy);
+
+    [RelayCommand]
+    private Task RestoreBackupAsync() => backup.RestoreAsync(busy => IsBusy = busy);
+
     [ObservableProperty]
     public partial TimeSpan ReminderTime { get; set; } = settings.ReminderTime.ToTimeSpan();
 

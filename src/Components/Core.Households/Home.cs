@@ -20,12 +20,13 @@ public sealed record Home(string Id, string Name, byte[]? Key, string? Topic, Ur
         new(NewId(), name, null, null, DefaultRelay, now);
 
     /// <summary>Gives the home a new secret key and relay channel so other phones can join.</summary>
-    public Home StartSharing() => this with
-    {
-        Key = RandomNumberGenerator.GetBytes(32),
-        // ntfy topics allow [A-Za-z0-9_-]; 26 random base-32 characters (130 bits) can't be guessed.
-        Topic = "ht" + RandomBase32(26),
-    };
+    public Home StartSharing() => this with { Key = RandomNumberGenerator.GetBytes(32), Topic = NewTopic() };
+
+    /// <summary>ntfy topics allow [A-Za-z0-9_-]; 26 random base-32 characters (130 bits) can't be guessed.</summary>
+    internal static string NewTopic() => "ht" + RandomBase32(26);
+
+    /// <summary>Back to a list on this phone only (after this phone was removed from the home).</summary>
+    public Home StopSharing() => this with { Key = null, Topic = null };
 
     public static string NewId() => Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(16));
 
@@ -49,7 +50,8 @@ public sealed record DeviceIdentity(string DeviceId, string Name)
 }
 
 /// <summary>Another phone in a home, and when it was last heard from.</summary>
-public sealed record FamilyDevice(string HomeId, string DeviceId, string Name, DateTimeOffset LastSeen, DateTimeOffset? SilentAlertSent = null)
+/// <param name="Keys">Its public keys as text, remembered from the first time it was heard; null for app versions before 0.9.</param>
+public sealed record FamilyDevice(string HomeId, string DeviceId, string Name, DateTimeOffset LastSeen, DateTimeOffset? SilentAlertSent = null, string? Keys = null)
 {
     /// <summary>True when the phone hasn't checked in for <paramref name="threshold"/> and no alert was sent for this silence yet.</summary>
     public bool NeedsSilentAlert(DateTimeOffset now, TimeSpan threshold) =>

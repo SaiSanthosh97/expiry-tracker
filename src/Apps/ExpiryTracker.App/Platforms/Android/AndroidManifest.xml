@@ -23,7 +23,10 @@
 	<!-- Lets the app ask (with a system Allow/Deny dialog) to be excluded from battery saving so reminders aren't blocked. -->
 	<uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
-	<!-- Photos of barcodes and dates, read on the phone. Asked only when "Take a photo" is used. -->
+	<!-- Saving a backup to Downloads on Android 8 and 9; newer versions need no permission. -->
+	<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+
+	<!-- Photos of barcodes and dates, and scanning an invite's QR code; read on the phone. Asked only when used. -->
 	<uses-permission android:name="android.permission.CAMERA" />
 	<uses-feature android:name="android.hardware.camera" android:required="false" />
 

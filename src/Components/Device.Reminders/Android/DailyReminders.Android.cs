@@ -12,6 +12,7 @@ public static partial class DailyReminders
 
     /// <summary>The daily expiry reminder: its own channel with an alarm-like tone, so it stands out.</summary>
     internal const string AlertChannelId = "expiry-alerts";
+    internal const string NewsChannelId = "family-news";
     internal const int NotificationId = 1001;
     internal const string ExtraItemId = "itemId";
     internal const string ExtraAction = "action";
@@ -82,7 +83,18 @@ public static partial class DailyReminders
     /// The same <paramref name="key"/> replaces its previous notification.
     /// </summary>
     /// <param name="openExtra">Optional: a true boolean extra put on the app's launch intent when the message is tapped.</param>
-    public static void ShowMessage(string key, string title, string text, string? openExtra = null)
+    public static void ShowMessage(string key, string title, string text, string? openExtra = null) =>
+        ShowMessage(ChannelId, key, title, text, openExtra);
+
+    /// <summary>What family members added: an ordinary, quieter notification with its own switch in Android's settings.</summary>
+    public static void ShowNews(string channelName, string key, string title, string text)
+    {
+        ((NotificationManager)AppContext.GetSystemService(Context.NotificationService)!)
+            .CreateNotificationChannel(new NotificationChannel(NewsChannelId, channelName, NotificationImportance.Default));
+        ShowMessage(NewsChannelId, key, title, text, null);
+    }
+
+    private static void ShowMessage(string channel, string key, string title, string text, string? openExtra)
     {
         var options = Options ?? throw new InvalidOperationException("DailyReminders.Initialize was not called.");
         var context = AppContext;
@@ -96,7 +108,7 @@ public static partial class DailyReminders
 
         var open = PendingIntent.GetActivity(context, id, launch, PendingIntentFlags.UpdateCurrent | PendingIntentFlags.Immutable);
 
-        var notification = new Notification.Builder(context, ChannelId)
+        var notification = new Notification.Builder(context, channel)
             .SetSmallIcon(options.SmallIconResourceId)
             .SetContentTitle(title)
             .SetContentText(text)

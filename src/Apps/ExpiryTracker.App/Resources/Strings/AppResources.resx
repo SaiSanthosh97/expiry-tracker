@@ -188,7 +188,7 @@
   <data name="Family_SharedTitle" xml:space="preserve"><value>Ready to share</value></data>
   <data name="Family_SharedText" xml:space="preserve"><value>Now invite people: let them scan the QR code with Use It Before, or tap “Send invite” to send it on WhatsApp.</value></data>
   <data name="Family_InviteHeading" xml:space="preserve"><value>Invite family</value></data>
-  <data name="Family_InviteHelp" xml:space="preserve"><value>On the other phone: Use It Before → Homes → Join a home, then take a photo of this code. Or send the invite on WhatsApp and copy it there.</value></data>
+  <data name="Family_InviteHelp" xml:space="preserve"><value>On the other phone: Use It Before → Homes → Join a home, then point the camera at this code. Or send the invite on WhatsApp and copy it there.</value></data>
   <data name="Family_SendInvite" xml:space="preserve"><value>Send invite (WhatsApp…)</value></data>
   <data name="Family_InviteMessage" xml:space="preserve"><value>Join our Use It Before list “{0}”.
 Copy this whole message, then open Use It Before → Homes → Join a home.
@@ -202,7 +202,7 @@ Only share this with family: anyone with it can see and change the list.</value>
   <data name="Family_RemindThisHome" xml:space="preserve"><value>Remind me about this home&apos;s items</value></data>
   <data name="Family_JoinHelp" xml:space="preserve"><value>Got an invite? Copy the WhatsApp message first, or have the QR code ready, then tap “Join a home”.</value></data>
   <data name="Family_JoinTitle" xml:space="preserve"><value>Join a home</value></data>
-  <data name="Family_JoinByQr" xml:space="preserve"><value>Photo of the QR code</value></data>
+  <data name="Family_JoinByQr" xml:space="preserve"><value>From a photo of the code</value></data>
   <data name="Family_JoinByPaste" xml:space="preserve"><value>Paste the invite</value></data>
   <data name="Family_PasteHint" xml:space="preserve"><value>Paste the invite message here.</value></data>
   <data name="Family_NoQr" xml:space="preserve"><value>No invite QR code found in the photo. Try again with the code filling most of the photo.</value></data>
@@ -237,7 +237,7 @@ Only share this with family: anyone with it can see and change the list.</value>
   <data name="Homes_DeleteText" xml:space="preserve"><value>This home and its list are deleted from this phone.</value></data>
   <data name="Move_Text" xml:space="preserve"><value>Easiest: set up the new phone with the same Google account (or use Samsung Smart Switch). Use It Before then comes back with your homes, lists and photos – install the app from the same link and open it.
 
-Also works without backup: on the new phone, Homes → Join a home, and take a photo of a home&apos;s QR code on another phone (open the home here to see it). The list and photos arrive within a few minutes.</value></data>
+Also works without backup: on the new phone, Homes → Join a home, and point the camera at a home&apos;s QR code on another phone (open the home here to see it). The list and photos arrive within a few minutes.</value></data>
   <data name="Item_PhotoComing" xml:space="preserve"><value>📷 The photo is on its way from the family phone that took it. Tap Refresh on the main screen to ask for it now.</value></data>
   <data name="Item_PhotoComingFrom" xml:space="preserve"><value>📷 The photo is on its way from {0}&apos;s phone. It arrives when that phone is online – tap Refresh on the main screen to ask for it now.</value></data>
   <data name="Tab_Expiry" xml:space="preserve"><value>Expiry</value></data>
@@ -340,4 +340,48 @@ Also works without backup: on the new phone, Homes → Join a home, and take a p
   <data name="Settings_FullScreen" xml:space="preserve"><value>Show reminders full screen</value></data>
   <data name="Settings_FullScreenPermission" xml:space="preserve"><value>Allow “full-screen notifications” so the reminder can show like an alarm clock.</value></data>
   <data name="Settings_ReadAloud" xml:space="preserve"><value>Read reminders aloud</value></data>
+  <data name="Qr_Point" xml:space="preserve"><value>Point the camera at the QR code</value></data>
+  <data name="Qr_Wrong" xml:space="preserve"><value>That isn’t a Use It Before invite. On the other phone, open Homes and tap the home to see its code.</value></data>
+  <data name="Qr_Unavailable" xml:space="preserve"><value>The camera can’t be used now. Close other camera apps and try again.</value></data>
+  <data name="Qr_NoPermission" xml:space="preserve"><value>Allow the camera for Use It Before in Android’s settings, or paste the invite instead.</value></data>
+  <data name="Family_JoinByScan" xml:space="preserve"><value>Scan the QR code</value></data>
+  <data name="Password_Hint" xml:space="preserve"><value>Password</value></data>
+  <data name="Password_Again" xml:space="preserve"><value>Same password again</value></data>
+  <data name="Password_Continue" xml:space="preserve"><value>Continue</value></data>
+  <data name="Password_ChooseTitle" xml:space="preserve"><value>Choose a backup password</value></data>
+  <data name="Password_EnterTitle" xml:space="preserve"><value>Backup password</value></data>
+  <data name="Password_ChooseText" xml:space="preserve"><value>You need this password to restore the backup. Write it down somewhere safe: if you forget it, nobody can open the file.</value></data>
+  <data name="Password_EnterText" xml:space="preserve"><value>Enter the password you chose when you made this backup.</value></data>
+  <data name="Password_Show" xml:space="preserve"><value>Show password</value></data>
+  <data name="Password_TooShort" xml:space="preserve"><value>Use at least {0} characters.</value></data>
+  <data name="Password_Different" xml:space="preserve"><value>The two passwords are different.</value></data>
+  <data name="Backup_Title" xml:space="preserve"><value>Backup</value></data>
+  <data name="Backup_Intro" xml:space="preserve"><value>Everything on this phone in one file, protected with a password: your homes, lists and photos. Restore it on a new phone or after reinstalling.</value></data>
+  <data name="Backup_Save" xml:space="preserve"><value>Back up to Downloads</value></data>
+  <data name="Backup_Share" xml:space="preserve"><value>Send the backup (Drive, WhatsApp…)</value></data>
+  <data name="Backup_Restore" xml:space="preserve"><value>Restore a backup</value></data>
+  <data name="Backup_Saved" xml:space="preserve"><value>Saved as {0}. To restore it, tap “Restore a backup” in Settings and pick this file. If you lose this phone you lose this file too, so copy it somewhere else.</value></data>
+  <data name="Backup_Failed" xml:space="preserve"><value>The backup couldn’t be made. Check that the phone has free space and try again.</value></data>
+  <data name="Restore_Where" xml:space="preserve"><value>Your phone’s files open next, in Downloads. Tap the file whose name starts with “use-it-before-” and ends with “.uibbackup”.
+
+Did you send it to Google Drive? Tap ☰ at the top left and choose Drive.
+
+No such file? Then no backup was made. Join your home again with an invite from another phone, and its list comes back.</value></data>
+  <data name="Restore_Choose" xml:space="preserve"><value>Choose the file</value></data>
+  <data name="Restore_WrongPassword" xml:space="preserve"><value>This password doesn’t open the backup. Check it and try again.</value></data>
+  <data name="Restore_NotABackup" xml:space="preserve"><value>This file isn’t a Use It Before backup, or it is damaged.</value></data>
+  <data name="Restore_Done" xml:space="preserve"><value>Restored {0} homes and {1} items. What changed in shared homes since the backup arrives from the other phones.
+
+If a home doesn’t update within a day, someone was removed from it after the backup was made. Ask for a new invite.</value></data>
+  <data name="Family_Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Family_RemoveTitle" xml:space="preserve"><value>Remove {0}?</value></data>
+  <data name="Family_RemoveText" xml:space="preserve"><value>{0} no longer gets changes from “{1}” and can’t change it. Nobody loses anything: the others keep the whole list, and {0} keeps a copy from today.</value></data>
+  <data name="Family_RemoveOld" xml:space="preserve"><value>These phones have an older version of the app and also need a new invite afterwards: {0}. Update the app there first to avoid that.</value></data>
+  <data name="Family_Removing" xml:space="preserve"><value>Being removed – finishes when this phone has internet</value></data>
+  <data name="Family_RemovedTitle" xml:space="preserve"><value>You are no longer in “{0}”</value></data>
+  <data name="Family_RemovedText" xml:space="preserve"><value>Someone removed this phone. Your copy of the list stays here, only on this phone.</value></data>
+  <data name="News_Channel" xml:space="preserve"><value>New items from family</value></data>
+  <data name="News_One" xml:space="preserve"><value>{0} added {1}</value></data>
+  <data name="News_Many" xml:space="preserve"><value>{0} added {1} items</value></data>
+  <data name="News_Home" xml:space="preserve"><value>In {0}</value></data>
 </root>

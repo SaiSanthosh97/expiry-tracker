@@ -1,5 +1,8 @@
 using ExpiryTracker.App.Resources.Strings;
+using System.Text.Json;
 using HomeTracker.Core.Households;
+using HomeTracker.Core.Security;
+using HomeTracker.Core.Sync;
 
 namespace ExpiryTracker.App.Services;
 
@@ -16,6 +19,8 @@ public sealed class HomeService(IHomeRepository repository, ItemService items, H
     private const string DeviceNameKey = "device.name";
     private const string RemindKeyPrefix = "home.remind.";
     private const string ViewAllKey = "home.view-all";
+    private const string ChannelsKeyPrefix = "home.channels.";
+    private const string NamedAtKeyPrefix = "home.named-at.";
 
     private readonly SemaphoreSlim _lock = new(1, 1);
 
@@ -60,6 +65,108 @@ public sealed class HomeService(IHomeRepository repository, ItemService items, H
         // Backed up with the other settings, so a restored phone knows which phone it replaces.
         Preferences.Default.Set(LastDeviceIdKey, id);
         return _deviceId = id;
+    }
+
+    private static DeviceKeyPair? _keys;
+
+    /// <summary>
+    /// This phone's own key pair, kept next to its id (never backed up): other phones use it to seal a new home key for
+    /// this phone only, and to know who really sent a key change.
+    /// </summary>
+    public static DeviceKeyPair Keys
+    {
+        get
+        {
+            if (_keys is not null)
+            {
+                return _keys;
+            }
+
+            var file = Path.Combine(Android.App.Application.Context.NoBackupFilesDir!.AbsolutePath, "device-keys");
+            if (File.Exists(file) && File.ReadAllText(file).Split('.') is [var signing, var agreement])
+            {
+                return _keys = DeviceKeyPair.Import(Convert.FromBase64String(signing), Convert.FromBase64String(agreement));
+            }
+
+            var keys = DeviceKeyPair.Create();
+            var (s, a) = keys.ExportPrivate();
+            // Written whole or not at all: half a file would make this phone a stranger to its family.
+            File.WriteAllText(file + ".part", Convert.ToBase64String(s) + "." + Convert.ToBase64String(a));
+            File.Move(file + ".part", file, overwrite: true);
+            return _keys = keys;
+        }
+    }
+
+    // ---- Key changes of shared homes (see HomeMembership) ----
+
+    public static HomeChannels GetChannels(string homeId)
+    {
+        try
+        {
+            return JsonSerializer.Deserialize<HomeChannels>(Preferences.Default.Get(ChannelsKeyPrefix + homeId, "{}"), SyncCodec.Json) ?? new();
+        }
+        catch (JsonException)
+        {
+            return new();
+        }
+    }
+
+    public static void SetChannels(string homeId, HomeChannels channels) =>
+        Preferences.Default.Set(ChannelsKeyPrefix + homeId, JsonSerializer.Serialize(channels, SyncCodec.Json));
+
+    /// <summary>Stores a home whose key or channel changed.</summary>
+    public async Task SaveKeyChangeAsync(Home home, HomeChannels channels)
+    {
+        // The old channel first: if the app stops in between, the way back to it isn't lost.
+        SetChannels(home.Id, channels);
+        var current = await repository.GetHomesAsync();
+        await repository.SaveHomeAsync(home with { Name = current.FirstOrDefault(h => h.Id == home.Id)?.Name ?? home.Name });
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>When the home got its name from someone (null: every phone still has the name it was created or joined with).</summary>
+    public static DateTimeOffset? NamedAt(string homeId) =>
+        Preferences.Default.Get(NamedAtKeyPrefix + homeId, 0L) is var ms and > 0 ? DateTimeOffset.FromUnixTimeMilliseconds(ms) : null;
+
+    /// <summary>Takes over a name given on another phone, if it is newer.</summary>
+    public async Task<bool> ApplyNameAsync(string homeId, string name, DateTimeOffset at)
+    {
+        name = name.Trim();
+        if (name.Length is 0 or > 100 || at > clock.Now.AddDays(1) || at.ToUnixTimeMilliseconds() <= (NamedAt(homeId)?.ToUnixTimeMilliseconds() ?? 0)
+            || (await repository.GetHomesAsync()).FirstOrDefault(h => h.Id == homeId) is not { } home)
+        {
+            return false;
+        }
+
+        Preferences.Default.Set(NamedAtKeyPrefix + homeId, at.ToUnixTimeMilliseconds());
+        await repository.SaveHomeAsync(home with { Name = name });
+        Changed?.Invoke(this, EventArgs.Empty);
+        return true;
+    }
+
+    /// <summary>After restoring a backup: this phone continues for the one the backup was made on.</summary>
+    public async Task AfterRestoreAsync(DeviceIdentity old, IReadOnlyList<Home> restored)
+    {
+        if (!HasChosenName)
+        {
+            Preferences.Default.Set(DeviceNameKey, old.Name);
+        }
+
+        if (restored.Count > 0)
+        {
+            if (old.DeviceId != DeviceId() && restored.Any(h => h.IsShared))
+            {
+                Preferences.Default.Set(ReplacesKey, old.DeviceId);
+            }
+
+            await RemoveUnusedDefaultHomeAsync(restored.Select(h => h.Id).ToHashSet());
+            if (await GetAsync(Preferences.Default.Get(CurrentKey, "")) is null)
+            {
+                Preferences.Default.Set(CurrentKey, restored[0].Id);
+            }
+        }
+
+        Changed?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>The phone this one replaced when it was restored from a backup, until the family has been told.</summary>
@@ -139,8 +246,10 @@ public sealed class HomeService(IHomeRepository repository, ItemService items, H
 
     public async Task<Home> RenameAsync(Home home, string name)
     {
-        var renamed = home with { Name = name.Trim() };
+        // Read again: its key may have changed since the screen was opened.
+        var renamed = (await GetAsync(home.Id) ?? home) with { Name = name.Trim() };
         await repository.SaveHomeAsync(renamed);
+        Preferences.Default.Set(NamedAtKeyPrefix + home.Id, clock.Now.ToUnixTimeMilliseconds());
         Changed?.Invoke(this, EventArgs.Empty);
         return renamed;
     }
@@ -164,20 +273,24 @@ public sealed class HomeService(IHomeRepository repository, ItemService items, H
     {
         var existing = await GetAsync(invited.Id);
         var home = existing is null ? invited : existing with { Key = invited.Key, Topic = invited.Topic, RelayUrl = invited.RelayUrl };
+        SetChannels(home.Id, new HomeChannels());
         await repository.SaveHomeAsync(home);
+        await RemoveUnusedDefaultHomeAsync(new HashSet<string> { home.Id });
+        SetCurrent(home.Id);
+        return home;
+    }
 
-        // An unused, empty "My home" from first start is replaced by the joined home.
+    /// <summary>An unused, empty "My home" from first start is replaced by the joined or restored home.</summary>
+    private async Task RemoveUnusedDefaultHomeAsync(IReadOnlySet<string> keep)
+    {
         var homes = await repository.GetHomesAsync();
-        foreach (var other in homes.Where(h => h.Id != home.Id && !h.IsShared && h.Name == AppResources.Home_DefaultName))
+        foreach (var other in homes.Where(h => !keep.Contains(h.Id) && !h.IsShared && h.Name == AppResources.Home_DefaultName))
         {
             if ((await items.GetEverythingAsync(other.Id)).Count == 0)
             {
                 await repository.DeleteHomeAsync(other.Id);
             }
         }
-
-        SetCurrent(home.Id);
-        return home;
     }
 
     /// <summary>Removes the home and its items from this phone. Other phones keep theirs.</summary>
@@ -187,6 +300,8 @@ public sealed class HomeService(IHomeRepository repository, ItemService items, H
         await items.PurgeHomeAsync(home.Id);
         await medicines.PurgeHomeAsync(home.Id);
         Preferences.Default.Remove(RemindKeyPrefix + home.Id);
+        Preferences.Default.Remove(ChannelsKeyPrefix + home.Id);
+        Preferences.Default.Remove(NamedAtKeyPrefix + home.Id);
         if (Preferences.Default.Get<string?>(CurrentKey, null) == home.Id)
         {
             Preferences.Default.Remove(CurrentKey);

@@ -25,11 +25,14 @@ Product requirements: [`# Medicine Tracking & Adherence Platform.md`](%23%20Medi
 | [`Device.Reminders`](src/Components/Device.Reminders) | Android daily reminder (grouped notification with action buttons, restore after restart, battery-saver checks) and an on-time alarm with button notifications (medicine doses) |
 | [`Core.LabelCapture`](src/Components/Core.LabelCapture) | Reads a pack photo: product barcode (with check-digit validation), a suggested product name (the largest text) and printed dates, through `IBarcodeReader` / `ITextReader` |
 | [`Core.ProductCatalog`](src/Components/Core.ProductCatalog) | Product lookup by barcode from several sources in order (e.g. household history, then Open Food Facts) |
-| [`Device.Vision`](src/Components/Device.Vision) | Android implementations of `IBarcodeReader` and `ITextReader` using Google ML Kit, on the phone; `PhotoShrinker` saves small, upright copies of photos |
+| [`Device.Vision`](src/Components/Device.Vision) | Android implementations of `IBarcodeReader` and `ITextReader` using Google ML Kit, on the phone; `QrCameraView` reads a QR code live from the camera; `PhotoShrinker` saves small, upright copies of photos |
 | [`Core.Medicines`](src/Components/Core.Medicines) | Medicine schedules (daily, every N days, weekdays, when needed), dose rules (remind at +10/+30 min, missed after 60, "Later"), stock and refill warnings |
-| [`Core.Households`](src/Components/Core.Households) | Homes shared between phones, invite codes (QR / text), family phones and "hasn't checked in" logic |
+| [`Core.Households`](src/Components/Core.Households) | Homes shared between phones, invite codes (QR / text), family phones and "hasn't checked in" logic; removing a phone by giving the others a new key (`HomeMembership`) |
+| [`Core.Security`](src/Components/Core.Security) | Each phone's own key pair (signatures, sealing something for one phone), key from a backup password |
+| [`Core.Backup`](src/Components/Core.Backup) | Password-protected backup of homes, lists, medicines and photos in one file, and restoring it |
 | [`Core.Sync`](src/Components/Core.Sync) | End-to-end encryption (AES-256-GCM, `SealedBox`), compressed sync messages, splitting lists into relay-sized messages |
 | [`Core.Relay`](src/Components/Core.Relay) | Publish and fetch messages through an [ntfy](https://ntfy.sh) server (public or self-hosted) |
+| [`Device.Files`](src/Components/Device.Files) | Android: saving a file to Downloads and choosing one there |
 | [`Device.BackgroundWork`](src/Components/Device.BackgroundWork) | Android periodic background work (JobScheduler, about every 15 minutes, survives restarts) |
 | [`Device.HomeWidget`](src/Components/Device.HomeWidget) | Android home-screen widget: a header, up to three rows with a coloured status and an action button, and an Add button |
 

@@ -42,7 +42,8 @@
                         <BindableLayout.ItemTemplate>
                             <DataTemplate x:DataType="vm:MemberRow">
                                 <Border Style="{StaticResource Card}" Padding="14,10">
-                                    <VerticalStackLayout Spacing="2">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <VerticalStackLayout Spacing="2" VerticalOptions="Center">
                                         <Label Text="{Binding Name}" FontFamily="OpenSansSemibold" FontSize="19" />
                                         <Label Text="{Binding Detail}" Style="{StaticResource Subtle}">
                                             <Label.Triggers>
@@ -52,6 +53,10 @@
                                             </Label.Triggers>
                                         </Label>
                                     </VerticalStackLayout>
+                                    <Button Grid.Column="1" Text="{x:Static s:AppResources.Family_Remove}" IsVisible="{Binding CanRemove}" VerticalOptions="Center"
+                                            Command="{Binding RemovePhoneCommand, Source={RelativeSource AncestorType={x:Type vm:FamilyViewModel}}, x:DataType=vm:FamilyViewModel}" CommandParameter="{Binding}"
+                                            Style="{StaticResource OutlineButton}" />
+                                    </Grid>
                                 </Border>
                             </DataTemplate>
                         </BindableLayout.ItemTemplate>

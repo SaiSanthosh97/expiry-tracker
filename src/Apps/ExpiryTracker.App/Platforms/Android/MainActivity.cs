@@ -19,6 +19,12 @@ public class MainActivity : MauiAppCompatActivity
 		OpenFromWidget(intent);
 	}
 
+	protected override void OnActivityResult(int requestCode, Result resultCode, Android.Content.Intent? data)
+	{
+		base.OnActivityResult(requestCode, resultCode, data);
+		HomeTracker.Device.Files.DownloadsPicker.OnResult(requestCode, resultCode, data);
+	}
+
 	private void OpenFromWidget(Android.Content.Intent? intent)
 	{
 		if (HomeTracker.Device.HomeWidget.HomeWidget.TakeOpenRequest(intent) is { } request)
